@@ -13,6 +13,7 @@ class CampusCommunityRepository {
   final Map<String, RatingClassificationConfig> _classifications = {};
   final Map<String, CampusRatingAggregate> _aggregates = {};
   final Map<String, List<CampusReview>> _reviewsByTarget = {};
+  final Set<String> _likedReviewIds = {};
 
   CampusCommunityRepository._internal() {
     _initDefaults();
@@ -313,13 +314,23 @@ class CampusCommunityRepository {
     return newReview;
   }
 
+  /// Indica si el usuario actual marcó como útil una reseña en esta sesión.
+  bool isReviewLiked(String reviewId) => _likedReviewIds.contains(reviewId);
+
   /// Incrementa o decrementa el contador de utilidad de una reseña
   void toggleLikeReview(String targetId, String reviewId) {
     final list = _reviewsByTarget[targetId];
     if (list == null) return;
     final idx = list.indexWhere((r) => r.id == reviewId);
-    if (idx >= 0) {
-      final current = list[idx];
+    if (idx < 0) return;
+
+    final current = list[idx];
+    final wasLiked = _likedReviewIds.remove(reviewId);
+    if (wasLiked) {
+      final nextCount = (current.likesCount - 1).clamp(0, 1 << 30);
+      list[idx] = current.copyWith(likesCount: nextCount);
+    } else {
+      _likedReviewIds.add(reviewId);
       list[idx] = current.copyWith(likesCount: current.likesCount + 1);
     }
   }

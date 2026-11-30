@@ -181,6 +181,26 @@ void main() {
       expect(repository.nodes.length, equals(4));
       expect(repository.edges.length, equals(6));
       expect(repository.allPois.length, equals(2));
+      expect(repository.hasCoveredPaths, isTrue);
+    });
+
+    test('exposes hasCoveredPaths as false when graph lacks covered edges', () {
+      final repoNoCovered = CampusDataRepository();
+      repoNoCovered.loadFromJson(
+        boundaryJson: {'type': 'FeatureCollection', 'features': []},
+        buildingsJson: {'type': 'FeatureCollection', 'features': []},
+        graphJson: {
+          'nodes': [
+            {'id': 'a', 'lat': 14.586, 'lng': -90.552},
+            {'id': 'b', 'lat': 14.587, 'lng': -90.552},
+          ],
+          'edges': [
+            {'source': 'a', 'target': 'b', 'weight': 100.0, 'type': 'walkway'},
+          ],
+        },
+        poisJson: {'buildings': []},
+      );
+      expect(repoNoCovered.hasCoveredPaths, isFalse);
     });
   });
 

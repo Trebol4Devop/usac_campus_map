@@ -345,6 +345,7 @@ class _CommunityReviewsViewState extends State<CommunityReviewsView> {
   }
 
   Widget _buildReviewCard(CampusReview review) {
+    final isLiked = _repo.isReviewLiked(review.id);
     return Container(
       margin: const EdgeInsets.only(bottom: 10.0),
       padding: const EdgeInsets.all(12.0),
@@ -480,16 +481,24 @@ class _CommunityReviewsViewState extends State<CommunityReviewsView> {
                   child: Row(
                     children: [
                       Icon(
-                        Icons.thumb_up_alt_outlined,
+                        isLiked
+                            ? Icons.thumb_up_alt_rounded
+                            : Icons.thumb_up_alt_outlined,
                         size: 13.0,
-                        color: Colors.grey.shade600,
+                        color: isLiked
+                            ? widget.theme.selectedPinColor
+                            : Colors.grey.shade600,
                       ),
                       const SizedBox(width: 4.0),
                       Text(
                         '${review.likesCount}',
                         style: TextStyle(
                           fontSize: 11.0,
-                          color: Colors.grey.shade700,
+                          fontWeight:
+                              isLiked ? FontWeight.bold : FontWeight.normal,
+                          color: isLiked
+                              ? widget.theme.selectedPinColor
+                              : Colors.grey.shade700,
                         ),
                       ),
                     ],

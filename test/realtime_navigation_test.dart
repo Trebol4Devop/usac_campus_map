@@ -141,6 +141,126 @@ void main() {
       expect(destinationReached, isTrue);
       expect(engine.hasArrived, isTrue);
     });
+
+    test('Computes ETA according to navigation mode and GPS speed', () {
+      const vehicleRoute = CampusRoute(
+        points: [
+          LatLng(14.5860, -90.5520),
+          LatLng(14.5900, -90.5520),
+        ],
+        nodes: [
+          CampusNode(id: 'n1', location: LatLng(14.5860, -90.5520)),
+          CampusNode(id: 'n2', location: LatLng(14.5900, -90.5520)),
+        ],
+        edges: [
+          CampusEdge(source: 'n1', target: 'n2', weight: 445.0, type: 'roadway'),
+        ],
+        totalDistance: 445.0,
+        estimatedTimeMinutes: 1.0,
+        mode: NavigationMode.vehicle,
+      );
+      const pedRoute = CampusRoute(
+        points: [
+          LatLng(14.5860, -90.5520),
+          LatLng(14.5900, -90.5520),
+        ],
+        nodes: [
+          CampusNode(id: 'n1', location: LatLng(14.5860, -90.5520)),
+          CampusNode(id: 'n2', location: LatLng(14.5900, -90.5520)),
+        ],
+        edges: [
+          CampusEdge(source: 'n1', target: 'n2', weight: 445.0, type: 'walkway'),
+        ],
+        totalDistance: 445.0,
+        estimatedTimeMinutes: 5.5,
+        mode: NavigationMode.pedestrian,
+      );
+
+      final vehicleEngine = RealtimeNavigationEngine()
+        ..startNavigation(vehicleRoute);
+      final pedEngine = RealtimeNavigationEngine()..startNavigation(pedRoute);
+
+      final vehicleState =
+          vehicleEngine.updatePosition(const LatLng(14.5860, -90.5520));
+      final pedState = pedEngine.updatePosition(const LatLng(14.5860, -90.5520));
+      final fastPedState = pedEngine.updatePosition(
+        const LatLng(14.5860, -90.5520),
+        speed: 2.5,
+      );
+
+      expect(vehicleState!.remainingDurationSeconds,
+          lessThan(pedState!.remainingDurationSeconds));
+      expect(fastPedState!.remainingDurationSeconds,
+          lessThan(pedState.remainingDurationSeconds));
+    });
+
+    test('Applies reroute cooldown and consecutive deviation threshold', () {
+      var now = DateTime(2026, 11, 30, 12, 0, 0);
+      var deviationCalls = 0;
+
+      final engine = RealtimeNavigationEngine(
+        deviationThresholdMeters: 15.0,
+        rerouteCooldown: const Duration(seconds: 10),
+        consecutiveDeviationsBeforeReroute: 2,
+        clock: () => now,
+        onDeviationDetected: (_, __) => deviationCalls++,
+      );
+      engine.startNavigation(testRoute);
+
+      const farPoint = LatLng(14.5900, -90.5500);
+      // 1st reading does not trigger because consecutiveDeviationsBeforeReroute == 2
+      engine.updatePosition(farPoint);
+      expect(deviationCalls, equals(0));
+
+      // 2nd consecutive reading triggers reroute
+      engine.updatePosition(farPoint);
+      expect(deviationCalls, equals(1));
+
+      // Subsequent readings within cooldown do not trigger
+      now = now.add(const Duration(seconds: 4));
+      engine.updatePosition(farPoint);
+      engine.updatePosition(farPoint);
+      expect(deviationCalls, equals(1));
+
+      // Once cooldown elapses and consecutive count is met, triggers again
+      now = now.add(const Duration(seconds: 7));
+      engine.updatePosition(farPoint);
+      expect(deviationCalls, equals(2));
+    });
+
+    test('Uses new route immediately when onDeviationDetected calls updateRoute',
+        () {
+      const rerouted = CampusRoute(
+        points: [
+          LatLng(14.5900, -90.5500),
+          LatLng(14.5905, -90.5500),
+        ],
+        nodes: [
+          CampusNode(id: 'r1', location: LatLng(14.5900, -90.5500)),
+          CampusNode(id: 'r2', location: LatLng(14.5905, -90.5500)),
+        ],
+        edges: [
+          CampusEdge(source: 'r1', target: 'r2', weight: 55.0, type: 'walkway'),
+        ],
+        totalDistance: 55.0,
+        estimatedTimeMinutes: 1.0,
+        mode: NavigationMode.pedestrian,
+      );
+
+      late RealtimeNavigationEngine engine;
+      engine = RealtimeNavigationEngine(
+        deviationThresholdMeters: 15.0,
+        onDeviationDetected: (_, __) {
+          engine.updateRoute(rerouted);
+        },
+      );
+      engine.startNavigation(testRoute);
+
+      final state = engine.updatePosition(const LatLng(14.5900, -90.5500));
+      expect(state, isNotNull);
+      expect(state!.route, equals(rerouted));
+      expect(state.isOffRoute, isFalse);
+    });
   });
 
   group('UsacCampusMapController Realtime Navigation Integration', () {

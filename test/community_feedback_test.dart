@@ -164,14 +164,19 @@ void main() {
       expect(updatedAggr.tagsSummary['has_water'], equals(3));
     });
 
-    test('Liking a review increments likes count', () {
+    test('Liking a review toggles likes count up and down', () {
       final reviews = repo.getReviews('t-3');
       final firstRev = reviews.first;
       final initialLikes = firstRev.likesCount;
 
+      expect(repo.isReviewLiked(firstRev.id), isFalse);
       repo.toggleLikeReview('t-3', firstRev.id);
-      final updatedReviews = repo.getReviews('t-3');
-      expect(updatedReviews.first.likesCount, equals(initialLikes + 1));
+      expect(repo.isReviewLiked(firstRev.id), isTrue);
+      expect(repo.getReviews('t-3').first.likesCount, equals(initialLikes + 1));
+
+      repo.toggleLikeReview('t-3', firstRev.id);
+      expect(repo.isReviewLiked(firstRev.id), isFalse);
+      expect(repo.getReviews('t-3').first.likesCount, equals(initialLikes));
     });
   });
 

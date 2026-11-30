@@ -19,7 +19,9 @@ class CampusDataRepository {
   final Map<String, CampusPoi> poisById = {};
 
   bool _isLoaded = false;
+  bool _hasCoveredPaths = false;
   bool get isLoaded => _isLoaded;
+  bool get hasCoveredPaths => _hasCoveredPaths;
 
   Future<void> loadFromAssets({
     AssetBundle? bundle,
@@ -98,6 +100,7 @@ class CampusDataRepository {
     adjacencyList.clear();
     allPois.clear();
     poisById.clear();
+    _hasCoveredPaths = false;
   }
 
   void _parseBoundary(Map<String, dynamic> json) {
@@ -172,6 +175,9 @@ class CampusDataRepository {
       final edge = CampusEdge.fromJson(e as Map<String, dynamic>);
       edges.add(edge);
       adjacencyList.putIfAbsent(edge.source, () => []).add(edge);
+      if (edge.type == 'covered') {
+        _hasCoveredPaths = true;
+      }
     }
   }
 }
