@@ -1,8 +1,7 @@
-import '../models/campus_comment.dart';
 import '../models/campus_review.dart';
 import '../models/rating_classification.dart';
 
-/// Repositorio local en memoria para reseñas, calificaciones y foro comunitario.
+/// Repositorio local en memoria para reseñas y calificaciones.
 /// Permite registrar esquemas de clasificación personalizados por categoría
 /// (sanitarios, cafeterías, aulas, bibliotecas, etc.) sin depender de Supabase ni Cloudflare.
 class CampusCommunityRepository {
@@ -14,7 +13,6 @@ class CampusCommunityRepository {
   final Map<String, RatingClassificationConfig> _classifications = {};
   final Map<String, CampusRatingAggregate> _aggregates = {};
   final Map<String, List<CampusReview>> _reviewsByTarget = {};
-  final Map<String, List<CampusComment>> _commentsByTarget = {};
 
   CampusCommunityRepository._internal() {
     _initDefaults();
@@ -213,77 +211,6 @@ class CampusCommunityRepository {
     ];
     _reviewsByTarget['sanitario-s12'] = s12Sanitarios;
     _recalculateAggregate('sanitario-s12', 'sanitarios');
-
-    // 5. Foro de debate y comentarios
-    _commentsByTarget['t-3'] = [
-      CampusComment(
-        id: 'com_t3_1',
-        targetId: 't-3',
-        userId: 'usr_c1',
-        authorAlias: 'Estudiante_Fiusac',
-        content:
-            '¿Alguien sabe si el laboratorio de redes en el 3er nivel estará abierto este fin de semana?',
-        createdAt: DateTime.now().subtract(const Duration(hours: 5)),
-        likesCount: 4,
-        replies: [
-          CampusComment(
-            id: 'com_t3_1_rep1',
-            targetId: 't-3',
-            userId: 'usr_c2',
-            authorAlias: 'AuxiliarRedes',
-            content:
-                'Sí, habrá auxiliatura de 9:00 a 13:00 hrs para entrega de prácticas.',
-            parentId: 'com_t3_1',
-            createdAt: DateTime.now().subtract(const Duration(hours: 3)),
-            likesCount: 7,
-          ),
-        ],
-      ),
-      CampusComment(
-        id: 'com_t3_2',
-        targetId: 't-3',
-        userId: 'usr_c3',
-        authorAlias: 'Mod_Sistemas',
-        content: '[Eliminado por moderación]',
-        isDeleted: true,
-        createdAt: DateTime.now().subtract(const Duration(hours: 18)),
-        replies: [
-          CampusComment(
-            id: 'com_t3_2_rep1',
-            targetId: 't-3',
-            userId: 'usr_c4',
-            authorAlias: 'SancarlistaCivil',
-            content: 'Gracias al moderador por mantener limpio el hilo.',
-            parentId: 'com_t3_2',
-            createdAt: DateTime.now().subtract(const Duration(hours: 15)),
-            likesCount: 3,
-          ),
-        ],
-      ),
-      CampusComment(
-        id: 'com_t3_3',
-        targetId: 't-3',
-        userId: 'usr_c5',
-        authorAlias: 'Electrica2024',
-        content:
-            'Dejé olvidada una libreta azul en el salón 214, si alguien la vio favor avisar.',
-        createdAt: DateTime.now().subtract(const Duration(hours: 1)),
-        likesCount: 1,
-      ),
-    ];
-
-    _commentsByTarget['sanitario-t3-n1'] = [
-      CampusComment(
-        id: 'com_san_1',
-        targetId: 'sanitario-t3-n1',
-        userId: 'usr_s1',
-        authorAlias: 'MecaSistemas',
-        content:
-            'Confirmado que hoy a las 11am pasaron limpiando y recargaron jabón.',
-        createdAt: DateTime.now().subtract(const Duration(hours: 2)),
-        likesCount: 6,
-      ),
-    ];
   }
 
   /// Recalcula el agregado a partir de las reseñas registradas
@@ -395,45 +322,5 @@ class CampusCommunityRepository {
       final current = list[idx];
       list[idx] = current.copyWith(likesCount: current.likesCount + 1);
     }
-  }
-
-  /// Obtiene los comentarios del foro del lugar (árbol con respuestas)
-  List<CampusComment> getComments(String targetId) {
-    return List.unmodifiable(_commentsByTarget[targetId] ?? const []);
-  }
-
-  /// Publica un nuevo comentario o respuesta anidada
-  CampusComment submitComment({
-    required String targetId,
-    required String content,
-    String? parentId,
-    String authorAlias = 'Estudiante USAC',
-  }) {
-    final list = _commentsByTarget.putIfAbsent(targetId, () => []);
-
-    final newComment = CampusComment(
-      id: 'com_${DateTime.now().millisecondsSinceEpoch}',
-      targetId: targetId,
-      userId: 'my_user_id',
-      authorAlias: authorAlias,
-      content: content.trim(),
-      parentId: parentId,
-      createdAt: DateTime.now(),
-      likesCount: 0,
-    );
-
-    if (parentId != null) {
-      final parentIdx = list.indexWhere((c) => c.id == parentId);
-      if (parentIdx >= 0) {
-        final parent = list[parentIdx];
-        final updatedReplies = List<CampusComment>.from(parent.replies)
-          ..add(newComment);
-        list[parentIdx] = parent.copyWith(replies: updatedReplies);
-        return newComment;
-      }
-    }
-
-    list.insert(0, newComment);
-    return newComment;
   }
 }

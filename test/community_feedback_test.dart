@@ -173,35 +173,9 @@ void main() {
       final updatedReviews = repo.getReviews('t-3');
       expect(updatedReviews.first.likesCount, equals(initialLikes + 1));
     });
-
-    test('Forum comments support nested replies and tombstone on deleted',
-        () {
-      final comments = repo.getComments('t-3');
-      expect(comments.isNotEmpty, isTrue);
-
-      // Verify tombstone display on deleted comment
-      final deletedComment = comments.firstWhere((c) => c.isDeleted);
-      expect(deletedComment.displayContent,
-          contains('ha sido retirado por infringir las normas de convivencia'));
-      expect(deletedComment.replies.isNotEmpty, isTrue);
-
-      // Submit reply
-      repo.submitComment(
-        targetId: 't-3',
-        content: 'Nueva respuesta al hilo',
-        parentId: comments.first.id,
-        authorAlias: 'SanCarlosTester',
-      );
-
-      final updated = repo.getComments('t-3');
-      expect(
-          updated.first.replies
-              .any((r) => r.content == 'Nueva respuesta al hilo'),
-          isTrue);
-    });
   });
 
-  group('Presentation Widgets (Reviews, Forum & PoiDetailSheet)', () {
+  group('Presentation Widgets (Reviews & PoiDetailSheet)', () {
     testWidgets('RatingClassificationBadge renders emoji and tags correctly',
         (tester) async {
       final config = RatingClassificationConfig.defaultSanitarios();
@@ -224,7 +198,7 @@ void main() {
       expect(find.text('🧻 Papel higiénico (4)'), findsOneWidget);
     });
 
-    testWidgets('PoiDetailSheet displays tabs and allows switching to reviews and forum',
+    testWidgets('PoiDetailSheet displays tabs and allows switching to reviews',
         (tester) async {
       final repo = CampusCommunityRepository.isolated();
 
@@ -246,7 +220,7 @@ void main() {
       expect(find.text('Edificio T-3'), findsOneWidget);
       expect(find.text('Detalles'), findsOneWidget);
       expect(find.textContaining('Reseñas'), findsOneWidget);
-      expect(find.textContaining('Foro'), findsOneWidget);
+      expect(find.textContaining('Foro'), findsNothing);
 
       // Switch to Reseñas tab
       await tester.tap(find.textContaining('Reseñas'));
@@ -254,13 +228,6 @@ void main() {
 
       expect(find.text('Calificar Edificio T-3'), findsOneWidget);
       expect(find.text('IngSistemas2025'), findsOneWidget);
-
-      // Switch to Foro tab
-      await tester.tap(find.textContaining('Foro'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Foro de Discusión en Tiempo Real'), findsOneWidget);
-      expect(find.textContaining('laboratorio de redes'), findsOneWidget);
     });
 
     testWidgets('PoiDetailSheet renders classification badge when POI has classification',
