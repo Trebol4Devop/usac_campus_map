@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 
+import '../../models/campus_tile_config.dart';
+
 class UsacMapTheme {
   final Color primaryColor;
   final Color accentColor;
@@ -28,6 +30,7 @@ class UsacMapTheme {
   final String userAgentPackageName;
   final bool offlineOnly;
   final TileProvider? tileProvider;
+  final CampusTileSourcesConfig? tileSources;
 
   const UsacMapTheme({
     this.primaryColor = const Color(0xFF002B49),
@@ -56,6 +59,7 @@ class UsacMapTheme {
     this.userAgentPackageName = 'gt.edu.usac.campus_map',
     this.offlineOnly = false,
     this.tileProvider,
+    this.tileSources,
   });
 
   List<BoxShadow> get floatingShadow => const [
@@ -131,6 +135,7 @@ class UsacMapTheme {
     String? userAgentPackageName,
     bool? offlineOnly,
     TileProvider? tileProvider,
+    CampusTileSourcesConfig? tileSources,
   }) {
     return UsacMapTheme(
       primaryColor: primaryColor ?? this.primaryColor,
@@ -161,6 +166,7 @@ class UsacMapTheme {
       userAgentPackageName: userAgentPackageName ?? this.userAgentPackageName,
       offlineOnly: offlineOnly ?? this.offlineOnly,
       tileProvider: tileProvider ?? this.tileProvider,
+      tileSources: tileSources ?? this.tileSources,
     );
   }
 }

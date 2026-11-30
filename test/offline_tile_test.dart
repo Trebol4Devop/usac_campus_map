@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -129,6 +131,132 @@ void main() {
       provider.getImage(const TileCoordinates(10, 10, 15), TileLayer());
       expect(customLoaderCalled, isTrue);
     });
+
+    test('Falls back silently to transparent image when asset tile is missing',
+        () async {
+      final provider = CampusOfflineTileProvider(
+        assetPathPrefix: 'assets/non_existent_tiles',
+        fallbackToTransparent: true,
+      );
+
+      final imageProvider =
+          provider.getImage(const TileCoordinates(10, 10, 15), TileLayer());
+      final stream = imageProvider.resolve(ImageConfiguration.empty);
+      final completer = Completer<ImageInfo>();
+      late ImageStreamListener listener;
+      listener = ImageStreamListener(
+        (info, _) {
+          if (!completer.isCompleted) {
+            completer.complete(info);
+          }
+        },
+        onError: (err, st) {
+          if (!completer.isCompleted) {
+            completer.completeError(err, st);
+          }
+        },
+      );
+      stream.addListener(listener);
+      final info = await completer.future;
+      stream.removeListener(listener);
+      expect(info.image.width, greaterThan(0));
+      info.dispose();
+    });
+
+    test('skips missing assets via AssetManifest without repeated bundle loads',
+        () async {
+      final manifestBytes = const StandardMessageCodec().encodeMessage(
+        <String, Object>{'assets/tiles/15/10/11.png': <Object>[]},
+      )!;
+      final fakeBundle = _CountingManifestAssetBundle(
+        manifestBytes: manifestBytes,
+        tileBytes: ByteData.sublistView(TileProvider.transparentImage),
+      );
+      final provider = CampusOfflineTileProvider(
+        assetPathPrefix: 'assets/tiles',
+        fallbackToTransparent: true,
+        bundle: fakeBundle,
+      );
+
+      Future<ImageInfo> resolveOnce() async {
+        final imageProvider =
+            provider.getImage(const TileCoordinates(10, 10, 15), TileLayer());
+        final stream = imageProvider.resolve(ImageConfiguration.empty);
+        final completer = Completer<ImageInfo>();
+        late ImageStreamListener listener;
+        listener = ImageStreamListener(
+          (info, _) {
+            if (!completer.isCompleted) completer.complete(info);
+          },
+          onError: (err, st) {
+            if (!completer.isCompleted) completer.completeError(err, st);
+          },
+        );
+        stream.addListener(listener);
+        final info = await completer.future;
+        stream.removeListener(listener);
+        return info;
+      }
+
+      final first = await resolveOnce();
+      expect(first.image.width, greaterThan(0));
+      first.dispose();
+
+      // Second request hits synchronous MemoryImage after manifest is cached
+      final secondImg =
+          provider.getImage(const TileCoordinates(12, 10, 15), TileLayer());
+      expect(secondImg, isA<MemoryImage>());
+
+      final second = await resolveOnce();
+      expect(second.image.width, greaterThan(0));
+      second.dispose();
+
+      expect(fakeBundle.tileLoadCalls, equals(0));
+    });
+  });
+
+  group('CampusTileSourcesConfig commercial & legal policies', () {
+    test('Default sources contain no unauthorized Google endpoints and forbid bulk precache',
+        () {
+      const defaults = CampusTileSourcesConfig.defaultDevSources;
+      for (final layer in CampusMapLayerType.values) {
+        expect(layer.urlTemplate.contains('google.com'), isFalse);
+        final cfg = defaults.configFor(layer);
+        expect(cfg?.urlTemplate.contains('google.com') ?? false, isFalse);
+        expect(
+          cfg?.overlayUrlTemplate?.contains('google.com') ?? false,
+          isFalse,
+        );
+        expect(defaults.canPrecache(layer), isFalse);
+        expect(defaults.attributionFor(layer), isNotEmpty);
+      }
+    });
+
+    test('Presets configure commercial providers and attributions properly', () {
+      final maptiler = CampusTileSourcesConfig.mapTiler(apiKey: 'mt_key');
+      expect(maptiler.streets?.urlTemplate, contains('api.maptiler.com'));
+      expect(maptiler.streets?.urlTemplate, contains('key=mt_key'));
+      expect(maptiler.attributionFor(CampusMapLayerType.hybrid),
+          contains('MapTiler'));
+      expect(maptiler.canPrecache(CampusMapLayerType.streets), isFalse);
+
+      final mapbox = CampusTileSourcesConfig.mapbox(accessToken: 'mb_tok');
+      expect(mapbox.satellite?.urlTemplate, contains('api.mapbox.com'));
+      expect(mapbox.satellite?.urlTemplate, contains('access_token=mb_tok'));
+      expect(mapbox.attributionFor(CampusMapLayerType.satellite),
+          contains('Mapbox'));
+
+      final stadia = CampusTileSourcesConfig.stadiaMaps(apiKey: 'st_key');
+      expect(stadia.streets?.urlTemplate, contains('tiles.stadiamaps.com'));
+      expect(stadia.satellite, isNull);
+
+      final selfHosted = CampusTileSourcesConfig.selfHosted(
+        streetsUrlTemplate: 'https://tiles.example.com/{s}/{z}/{y}/{x}.png',
+        subdomains: const ['a', 'b'],
+        allowBulkPrecache: true,
+      );
+      expect(selfHosted.canPrecache(CampusMapLayerType.streets), isTrue);
+    });
   });
 
   group('CampusDiskTileProvider persistent cache & offline resilience', () {
@@ -144,18 +272,60 @@ void main() {
       }
     });
 
-    test('precacheArea downloads missing tiles, skips cached ones, and tracks size/clear',
+    test('precacheArea rejects bulk download when allowBulkPrecache is false',
         () async {
       var httpCalls = 0;
-      final fakePng = TileProvider.transparentImage;
-      final mockClient = MockClient((request) async {
+      final mockClient = MockClient((_) async {
         httpCalls++;
-        expect(request.headers['User-Agent'], equals('edu.usac.campus_map'));
-        return http.Response.bytes(fakePng, 200);
+        return http.Response.bytes(TileProvider.transparentImage, 200);
       });
 
       final provider = CampusDiskTileProvider(
+        layer: CampusMapLayerType.streets,
+        tileConfig: CampusTileSourcesConfig.defaultDevSources.streets,
+        httpClient: mockClient,
+        baseDirectoryResolver: () async => tempDir,
+      );
+
+      await expectLater(
+        () => provider.precacheArea(
+          targetLayer: CampusMapLayerType.streets,
+          minLat: 14.5860,
+          maxLat: 14.5870,
+          minLng: -90.5530,
+          maxLng: -90.5520,
+          minZoom: 15,
+          maxZoom: 15,
+        ),
+        throwsA(isA<TilePrecachePolicyException>()),
+      );
+      expect(httpCalls, equals(0));
+      provider.dispose();
+    });
+
+    test('precacheArea downloads missing tiles when allowed, skips cached ones, and tracks size/clear',
+        () async {
+      var httpCalls = 0;
+      final fakePng = TileProvider.transparentImage;
+      final requestedUrls = <String>[];
+      final mockClient = MockClient((request) async {
+        httpCalls++;
+        requestedUrls.add(request.url.toString());
+        expect(request.headers['User-Agent'], equals('com.usac.commercial'));
+        return http.Response.bytes(fakePng, 200);
+      });
+
+      final sources = CampusTileSourcesConfig.selfHosted(
+        streetsUrlTemplate: 'https://cdn.example.com/{s}/{z}/{y}/{x}.png',
+        hybridUrlTemplate: 'https://cdn.example.com/hybrid/{z}/{y}/{x}.jpg',
+        subdomains: const ['a', 'b'],
+        userAgentPackageName: 'com.usac.commercial',
+        allowBulkPrecache: true,
+      );
+
+      final provider = CampusDiskTileProvider(
         layer: CampusMapLayerType.hybrid,
+        tileConfig: sources.hybrid,
         httpClient: mockClient,
         baseDirectoryResolver: () async => tempDir,
       );
@@ -174,6 +344,7 @@ void main() {
       );
 
       expect(httpCalls, greaterThan(0));
+      expect(requestedUrls.first, contains('https://cdn.example.com/hybrid/'));
       expect(progressValues.last, equals(1.0));
 
       final sizeBytes = await provider.getCacheSizeBytes();
@@ -202,8 +373,15 @@ void main() {
         throw const SocketException('No internet');
       });
 
+      final allowedConfig = CampusTileSourcesConfig.selfHosted(
+        streetsUrlTemplate: 'https://cdn.example.com/streets/{z}/{x}/{y}.png',
+        satelliteUrlTemplate: 'https://cdn.example.com/sat/{z}/{x}/{y}.jpg',
+        allowBulkPrecache: true,
+      ).satellite;
+
       final provider = CampusDiskTileProvider(
         layer: CampusMapLayerType.satellite,
+        tileConfig: allowedConfig,
         httpClient: failingClient,
         baseDirectoryResolver: () async => tempDir,
       );
@@ -221,5 +399,62 @@ void main() {
       expect(await provider.getCacheSizeBytes(), equals(0));
       provider.dispose();
     });
+
+    test('precacheArea honors configOverride.userAgentPackageName when tileConfig is omitted',
+        () async {
+      final capturedAgents = <String?>[];
+      final mockClient = MockClient((request) async {
+        capturedAgents.add(request.headers['User-Agent']);
+        return http.Response.bytes(TileProvider.transparentImage, 200);
+      });
+
+      final overrideSources = CampusTileSourcesConfig.selfHosted(
+        streetsUrlTemplate: 'https://cdn.example.com/streets/{z}/{x}/{y}.png',
+        hybridUrlTemplate: 'https://cdn.example.com/hybrid/{z}/{y}/{x}.png',
+        userAgentPackageName: 'com.usac.override',
+        allowBulkPrecache: true,
+      );
+
+      final provider = CampusDiskTileProvider(
+        layer: CampusMapLayerType.hybrid,
+        httpClient: mockClient,
+        baseDirectoryResolver: () async => tempDir,
+      );
+
+      await provider.precacheArea(
+        targetLayer: CampusMapLayerType.hybrid,
+        configOverride: overrideSources.hybrid,
+        minLat: 14.5860,
+        maxLat: 14.5865,
+        minLng: -90.5530,
+        maxLng: -90.5525,
+        minZoom: 15,
+        maxZoom: 15,
+      );
+
+      expect(capturedAgents, isNotEmpty);
+      expect(capturedAgents, everyElement(equals('com.usac.override')));
+      provider.dispose();
+    });
   });
+}
+
+class _CountingManifestAssetBundle extends CachingAssetBundle {
+  final ByteData manifestBytes;
+  final ByteData tileBytes;
+  int tileLoadCalls = 0;
+
+  _CountingManifestAssetBundle({
+    required this.manifestBytes,
+    required this.tileBytes,
+  });
+
+  @override
+  Future<ByteData> load(String key) async {
+    if (key == 'AssetManifest.bin') {
+      return manifestBytes;
+    }
+    tileLoadCalls++;
+    return tileBytes;
+  }
 }

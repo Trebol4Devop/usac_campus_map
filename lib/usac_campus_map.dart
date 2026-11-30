@@ -22,6 +22,7 @@ export 'src/models/campus_node.dart';
 export 'src/models/campus_poi.dart';
 export 'src/models/campus_review.dart';
 export 'src/models/campus_route.dart';
+export 'src/models/campus_tile_config.dart';
 export 'src/models/indoor_floor.dart';
 export 'src/models/navigation_mode.dart';
 export 'src/models/navigation_tracking_state.dart';
