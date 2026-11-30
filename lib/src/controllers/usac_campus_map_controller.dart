@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' hide NavigationMode;
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -9,11 +10,12 @@ import '../engine/search_engine.dart';
 import '../models/campus_building.dart';
 import '../models/campus_poi.dart';
 import '../models/campus_route.dart';
+import '../models/campus_tile_config.dart';
 import '../models/navigation_mode.dart';
 import '../models/navigation_tracking_state.dart';
 import '../presentation/offline/campus_disk_tile_provider.dart';
 
-export '../presentation/offline/campus_disk_tile_provider.dart'
+export '../models/campus_tile_config.dart'
     show CampusMapLayerType, CampusMapLayerTypeX;
 
 class UsacCampusMapController extends ChangeNotifier {
@@ -45,11 +47,14 @@ class UsacCampusMapController extends ChangeNotifier {
       CampusCommunityRepository.instance;
 
   CampusMapLayerType _mapLayer = CampusMapLayerType.hybrid;
+  CampusTileSourcesConfig _tileSources;
   bool _showBuildingPolygons = true;
   bool _isDownloadingCampusCache = false;
   double _cacheDownloadProgress = 0.0;
   int _tileCacheSizeBytes = 0;
   final Map<CampusMapLayerType, CampusDiskTileProvider> _diskTileProviders = {};
+  final Map<CampusMapLayerType, CampusDiskTileProvider>
+      _diskOverlayTileProviders = {};
   final CampusDiskTileProvider Function(CampusMapLayerType)?
       _diskTileProviderBuilder;
 
@@ -58,12 +63,14 @@ class UsacCampusMapController extends ChangeNotifier {
     MapController? mapController,
     this.onVoicePrompt,
     CampusCommunityRepository? communityRepository,
+    CampusTileSourcesConfig? tileSources,
     CampusDiskTileProvider Function(CampusMapLayerType)?
         diskTileProviderBuilder,
   })  : repository = repository ?? CampusDataRepository(),
         mapController = mapController ?? MapController(),
         _communityRepository =
             communityRepository ?? CampusCommunityRepository.instance,
+        _tileSources = tileSources ?? CampusTileSourcesConfig.defaultDevSources,
         _diskTileProviderBuilder = diskTileProviderBuilder {
     _routeEngine = RouteEngine(repository: this.repository);
     _searchEngine = SearchEngine(repository: this.repository);
@@ -91,18 +98,63 @@ class UsacCampusMapController extends ChangeNotifier {
   bool get followUserHeading => _followUserHeading;
   CampusCommunityRepository get communityRepository => _communityRepository;
   CampusMapLayerType get mapLayer => _mapLayer;
+  CampusTileSourcesConfig get tileSources => _tileSources;
+  bool get hasCoveredPaths => repository.hasCoveredPaths;
   bool get showBuildingPolygons => _showBuildingPolygons;
   bool get isDownloadingCampusCache => _isDownloadingCampusCache;
   double get cacheDownloadProgress => _cacheDownloadProgress;
   int get tileCacheSizeBytes => _tileCacheSizeBytes;
   double get tileCacheSizeMb => _tileCacheSizeBytes / (1024 * 1024);
 
+  bool canPrecacheLayer([CampusMapLayerType? layer]) {
+    if (kIsWeb && _diskTileProviderBuilder == null) return false;
+    return _tileSources.canPrecache(layer ?? _mapLayer);
+  }
+
+  void setTileSources(CampusTileSourcesConfig sources, {bool notify = true}) {
+    if (_tileSources == sources) return;
+    for (final provider in _diskTileProviders.values) {
+      provider.dispose();
+    }
+    _diskTileProviders.clear();
+    for (final provider in _diskOverlayTileProviders.values) {
+      provider.dispose();
+    }
+    _diskOverlayTileProviders.clear();
+    _tileSources = sources;
+    if (notify) {
+      notifyListeners();
+    }
+  }
+
   CampusDiskTileProvider diskTileProviderForLayer(CampusMapLayerType type) {
+    final builder = _diskTileProviderBuilder;
     return _diskTileProviders.putIfAbsent(
       type,
-      () => _diskTileProviderBuilder != null
-          ? _diskTileProviderBuilder!(type)
-          : CampusDiskTileProvider(layer: type),
+      () => builder != null
+          ? builder(type)
+          : CampusDiskTileProvider(
+              layer: type,
+              tileConfig: _tileSources.configFor(type),
+            ),
+    );
+  }
+
+  CampusDiskTileProvider? diskOverlayTileProviderForLayer(
+    CampusMapLayerType type,
+  ) {
+    final cfg = _tileSources.configFor(type);
+    final overlayUrl = cfg?.overlayUrlTemplate;
+    if (overlayUrl == null || overlayUrl.isEmpty) {
+      return null;
+    }
+    return _diskOverlayTileProviders.putIfAbsent(
+      type,
+      () => CampusDiskTileProvider(
+        layer: type,
+        tileConfig: cfg,
+        useOverlayTemplate: true,
+      ),
     );
   }
 
@@ -127,7 +179,8 @@ class UsacCampusMapController extends ChangeNotifier {
   Future<void> precacheUsacCampusLayer({CampusMapLayerType? layer}) async {
     final targetLayer = layer ?? _mapLayer;
     if (targetLayer == CampusMapLayerType.offline ||
-        _isDownloadingCampusCache) {
+        _isDownloadingCampusCache ||
+        !canPrecacheLayer(targetLayer)) {
       return;
     }
 
@@ -136,14 +189,23 @@ class UsacCampusMapController extends ChangeNotifier {
     notifyListeners();
 
     try {
+      final cfg = _tileSources.configFor(targetLayer);
       final provider = diskTileProviderForLayer(targetLayer);
       await provider.precacheArea(
         targetLayer: targetLayer,
+        configOverride: cfg,
         onProgress: (progress) {
           _cacheDownloadProgress = progress;
           notifyListeners();
         },
       );
+      final overlayProvider = diskOverlayTileProviderForLayer(targetLayer);
+      if (overlayProvider != null) {
+        await overlayProvider.precacheArea(
+          targetLayer: targetLayer,
+          configOverride: cfg,
+        );
+      }
       _tileCacheSizeBytes = await provider.getCacheSizeBytes();
     } finally {
       _isDownloadingCampusCache = false;
@@ -165,6 +227,10 @@ class UsacCampusMapController extends ChangeNotifier {
       provider.dispose();
     }
     _diskTileProviders.clear();
+    for (final provider in _diskOverlayTileProviders.values) {
+      provider.dispose();
+    }
+    _diskOverlayTileProviders.clear();
     super.dispose();
   }
 
@@ -254,6 +320,7 @@ class UsacCampusMapController extends ChangeNotifier {
   }) {
     _currentRoute = route;
     _navigationEngine = RealtimeNavigationEngine(
+      rerouteCooldown: const Duration(seconds: 6),
       onVoicePrompt: onVoicePromptCallback ?? onVoicePrompt,
       onStateUpdated: (state) {
         _navigationTrackingState = state;
@@ -325,6 +392,13 @@ class UsacCampusMapController extends ChangeNotifier {
     _searchResults = _searchEngine.search(query, category: category);
     notifyListeners();
     return _searchResults;
+  }
+
+  void clearSearch() {
+    if (_searchQuery.isEmpty && _searchResults.isEmpty) return;
+    _searchQuery = '';
+    _searchResults = const [];
+    notifyListeners();
   }
 
   void selectBuilding(String? buildingId) {

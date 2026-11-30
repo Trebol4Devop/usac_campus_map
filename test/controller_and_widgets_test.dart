@@ -164,6 +164,18 @@ void main() {
       controller.toggleBuildingPolygons();
       expect(controller.showBuildingPolygons, isFalse);
 
+      expect(controller.hasCoveredPaths, isFalse);
+      expect(controller.canPrecacheLayer(CampusMapLayerType.hybrid), isFalse);
+
+      controller.setTileSources(
+        CampusTileSourcesConfig.selfHosted(
+          streetsUrlTemplate: 'https://tiles.example.com/s/{z}/{x}/{y}.png',
+          hybridUrlTemplate: 'https://tiles.example.com/h/{z}/{x}/{y}.png',
+          allowBulkPrecache: true,
+        ),
+      );
+      expect(controller.canPrecacheLayer(CampusMapLayerType.hybrid), isTrue);
+
       controller.dispose();
     });
   });
@@ -342,9 +354,18 @@ void main() {
       expect(find.text('Finalizar'), findsOneWidget);
       expect(find.text('Explorar Campus'), findsNothing);
       expect(find.byTooltip('A pie'), findsOneWidget);
-      expect(find.byTooltip('Ruta techada'), findsOneWidget);
+      expect(
+        find.byTooltip('Ruta techada (sin tramos techados en este mapa)'),
+        findsOneWidget,
+      );
       expect(find.byTooltip('Ruta accesible'), findsOneWidget);
       expect(find.byTooltip('En vehículo'), findsOneWidget);
+
+      await tester.tap(
+        find.byTooltip('Ruta techada (sin tramos techados en este mapa)'),
+      );
+      await tester.pump();
+      expect(controller.navigationMode, equals(NavigationMode.pedestrian));
 
       await tester.tap(find.byTooltip('En vehículo'));
       await tester.pump();
@@ -370,6 +391,157 @@ void main() {
       await tester.tap(find.byType(Switch));
       await tester.pump();
       expect(controller.showBuildingPolygons, isFalse);
+
+      controller.dispose();
+    });
+
+    testWidgets(
+        'UsacCampusMap renders legal attribution and performs debounced search safely',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final controller = UsacCampusMapController(repository: repository);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: UsacCampusMap(
+              controller: controller,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.textContaining('Esri'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Buscar en el campus'));
+      await tester.pump();
+
+      await tester.enterText(find.byType(TextField), 'T-3');
+      await tester.pump(const Duration(milliseconds: 200));
+
+      expect(find.text('Edificio T-3'), findsWidgets);
+
+      controller.dispose();
+    });
+
+    testWidgets(
+        'UsacCampusMap enables covered routing mode when graph has covered edges',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final coveredRepo = CampusDataRepository();
+      coveredRepo.loadFromJson(
+        boundaryJson: {'type': 'FeatureCollection', 'features': []},
+        buildingsJson: {
+          'type': 'FeatureCollection',
+          'features': [
+            {
+              'type': 'Feature',
+              'properties': {
+                'id': 't-3',
+                'name': 'Edificio T-3',
+                'code': 'T-3',
+                'category': 'faculty',
+                'floors_count': 4,
+                'entrances': [
+                  {
+                    'id': 'e1',
+                    'name': 'Puerta 1',
+                    'lat': 14.5877,
+                    'lng': -90.5532,
+                    'nearest_node_id': 'n1',
+                  }
+                ],
+              },
+              'geometry': {
+                'type': 'Polygon',
+                'coordinates': [
+                  [
+                    [-90.5535, 14.5879],
+                    [-90.5529, 14.5879],
+                    [-90.5529, 14.5876],
+                    [-90.5535, 14.5876],
+                    [-90.5535, 14.5879],
+                  ]
+                ],
+              },
+            },
+            {
+              'type': 'Feature',
+              'properties': {
+                'id': 'biblio',
+                'name': 'Biblioteca Central',
+                'code': 'BIBLIO',
+                'category': 'library',
+                'floors_count': 3,
+                'entrances': [
+                  {
+                    'id': 'e2',
+                    'name': 'Puerta Norte',
+                    'lat': 14.5870,
+                    'lng': -90.5519,
+                    'nearest_node_id': 'n2',
+                  }
+                ],
+              },
+              'geometry': {
+                'type': 'Polygon',
+                'coordinates': [
+                  [
+                    [-90.5521, 14.5871],
+                    [-90.5516, 14.5871],
+                    [-90.5516, 14.5866],
+                    [-90.5521, 14.5866],
+                    [-90.5521, 14.5871],
+                  ]
+                ],
+              },
+            },
+          ],
+        },
+        graphJson: {
+          'nodes': [
+            {'id': 'n1', 'lat': 14.5877, 'lng': -90.5532},
+            {'id': 'n2', 'lat': 14.5870, 'lng': -90.5519},
+          ],
+          'edges': [
+            {'source': 'n1', 'target': 'n2', 'weight': 100.0, 'type': 'covered'},
+            {'source': 'n2', 'target': 'n1', 'weight': 100.0, 'type': 'covered'},
+          ],
+        },
+        poisJson: {'buildings': []},
+      );
+
+      final controller = UsacCampusMapController(repository: coveredRepo);
+      expect(controller.hasCoveredPaths, isTrue);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: UsacCampusMap(controller: controller),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      controller.startRouteBetweenBuildings(
+        origin: coveredRepo.buildingsById['t-3']!,
+        destination: coveredRepo.buildingsById['biblio']!,
+      );
+      await tester.pump();
+
+      expect(find.byTooltip('Ruta techada'), findsOneWidget);
+      await tester.tap(find.byTooltip('Ruta techada'));
+      await tester.pump();
+      expect(controller.navigationMode, equals(NavigationMode.covered));
 
       controller.dispose();
     });

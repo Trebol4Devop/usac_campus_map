@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' hide NavigationMode;
+import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart' hide DistanceCalculator;
@@ -12,7 +14,6 @@ import '../../models/campus_building.dart';
 import '../../models/campus_poi.dart';
 import '../../models/campus_route.dart';
 import '../../models/navigation_mode.dart';
-import '../offline/campus_disk_tile_provider.dart';
 import '../offline/campus_offline_tile_provider.dart';
 import '../themes/usac_map_theme.dart';
 import 'active_route_summary_card.dart';
@@ -38,6 +39,7 @@ class UsacCampusMap extends StatefulWidget {
   final VoidCallback? onClearRoute;
   final ValueChanged<LatLng>? onUserLocationTap;
   final ValueChanged<LatLng>? onUserLocationChanged;
+  final ValueChanged<String>? onAttributionTap;
   final VoidCallback? onArViewTap;
   final bool showControls;
 
@@ -55,6 +57,7 @@ class UsacCampusMap extends StatefulWidget {
     this.onClearRoute,
     this.onUserLocationTap,
     this.onUserLocationChanged,
+    this.onAttributionTap,
     this.onArViewTap,
     this.showControls = true,
   });
@@ -68,15 +71,21 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
 
   late UsacCampusMapController _controller;
   bool _internalController = false;
+  bool _geolocationSupported = true;
   StreamSubscription<Position>? _positionSubscription;
 
   CampusCategoryItem? _activeCategory;
   bool _showParkingAndAccessLayer = false;
   bool _isSearchExpanded = false;
+  Timer? _searchDebounce;
   final TextEditingController _searchController = TextEditingController();
   final FocusNode _searchFocusNode = FocusNode();
   final GlobalKey _bottomPanelKey = GlobalKey();
   final GlobalKey _routeCardKey = GlobalKey();
+  final CampusOfflineTileProvider _offlineTileProvider =
+      CampusOfflineTileProvider(
+    package: OfflineTilePackage.usacCampusDefault(),
+  );
   double? _measuredBottomPanelHeight;
   double? _measuredRouteCardHeight;
 
@@ -89,6 +98,9 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
       _controller = UsacCampusMapController();
       _internalController = true;
       _controller.loadData();
+    }
+    if (widget.theme.tileSources != null) {
+      _controller.setTileSources(widget.theme.tileSources!, notify: false);
     }
     _controller.addListener(_onControllerChange);
     _startLocationTracking();
@@ -110,6 +122,11 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
       _controller.addListener(_onControllerChange);
     }
 
+    if (widget.theme.tileSources != oldWidget.theme.tileSources &&
+        widget.theme.tileSources != null) {
+      _controller.setTileSources(widget.theme.tileSources!, notify: false);
+    }
+
     if (widget.routeDestination != oldWidget.routeDestination &&
         widget.routeDestination != null) {
       _controller.selectBuilding(widget.routeDestination!.id);
@@ -118,6 +135,7 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _positionSubscription?.cancel();
     _controller.removeListener(_onControllerChange);
     _searchController.dispose();
@@ -185,12 +203,14 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
   }
 
   void _clearSelectionAndFilters() {
+    _searchDebounce?.cancel();
     setState(() {
       _activeCategory = null;
       _showParkingAndAccessLayer = false;
       _isSearchExpanded = false;
       _searchController.clear();
     });
+    _controller.clearSearch();
     _controller.selectBuilding(null);
     widget.onBuildingSelected?.call(null);
   }
@@ -265,7 +285,22 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
       userLocation: _controller.userLocation,
       theme: widget.theme,
       communityRepository: _controller.communityRepository,
+      hasCoveredPaths: _controller.hasCoveredPaths,
       onNavigate: (mode) async {
+        if (mode == NavigationMode.covered && !_controller.hasCoveredPaths) {
+          Navigator.of(context).pop();
+          ScaffoldMessenger.of(context)
+            ..removeCurrentSnackBar()
+            ..showSnackBar(
+              const SnackBar(
+                content: Text(
+                  'El mapa actual no cuenta con pasillos techados registrados.',
+                ),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          return;
+        }
         Navigator.of(context).pop();
         var userLoc = _controller.userLocation;
         if (userLoc == null) {
@@ -290,35 +325,73 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
   // --- Geolocalización ---
 
   Future<void> _startLocationTracking() async {
-    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
-    if (!serviceEnabled) return;
-
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) {
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.linux) {
+      _geolocationSupported = false;
       return;
     }
+    try {
+      final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!mounted || !serviceEnabled) return;
 
-    await _updateCurrentPosition();
-    _positionSubscription?.cancel();
-    _positionSubscription = Geolocator.getPositionStream(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-        distanceFilter: 5,
-      ),
-    ).listen(_onPositionReceived);
+      var permission = await Geolocator.checkPermission();
+      if (!mounted) return;
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (!mounted) return;
+      }
+      if (permission == LocationPermission.denied ||
+          permission == LocationPermission.deniedForever) {
+        return;
+      }
+
+      await _updateCurrentPosition();
+      if (!mounted) return;
+
+      await _positionSubscription?.cancel();
+      _positionSubscription = Geolocator.getPositionStream(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          distanceFilter: 5,
+        ),
+      ).listen(
+        _onPositionReceived,
+        onError: (_) {},
+      );
+    } on MissingPluginException {
+      _geolocationSupported = false;
+    } catch (_) {
+      // Plataformas sin plugin de geolocalización o fallos de permisos no
+      // deben bloquear el mapa.
+    }
   }
 
   Future<void> _updateCurrentPosition() async {
+    if (!_geolocationSupported) return;
     try {
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
+      await _fetchCurrentPositionOnce().timeout(
+        const Duration(seconds: 2),
+        onTimeout: () {},
       );
-      _onPositionReceived(position);
+    } on MissingPluginException {
+      _geolocationSupported = false;
     } catch (_) {}
+  }
+
+  Future<void> _fetchCurrentPositionOnce() async {
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!mounted || !serviceEnabled) return;
+    final permission = await Geolocator.checkPermission();
+    if (!mounted ||
+        permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      return;
+    }
+    final position = await Geolocator.getCurrentPosition(
+      desiredAccuracy: LocationAccuracy.high,
+      timeLimit: const Duration(seconds: 2),
+    );
+    if (!mounted) return;
+    _onPositionReceived(position);
   }
 
   void _onPositionReceived(Position position) {
@@ -326,7 +399,13 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
     final heading = position.heading.isFinite && position.heading >= 0.0
         ? position.heading
         : null;
-    _controller.updateUserLocation(userLoc, heading: heading);
+    final speed =
+        position.speed.isFinite && position.speed >= 0.0 ? position.speed : null;
+    _controller.updateRealtimeUserPosition(
+      userLoc,
+      heading: heading,
+      speed: speed,
+    );
     widget.onUserLocationChanged?.call(userLoc);
   }
 
@@ -450,6 +529,19 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
     final activeLayer = widget.theme.offlineOnly
         ? CampusMapLayerType.offline
         : _controller.mapLayer;
+    final activeLayerConfig = activeLayer == CampusMapLayerType.offline
+        ? null
+        : _controller.tileSources.configFor(activeLayer);
+    final hasOnlineLayer = activeLayer != CampusMapLayerType.offline &&
+        activeLayerConfig != null &&
+        activeLayerConfig.urlTemplate.isNotEmpty;
+    final overlayProvider = hasOnlineLayer && widget.theme.tileProvider == null
+        ? _controller.diskOverlayTileProviderForLayer(activeLayer)
+        : null;
+    final attributionText = _controller.tileSources.attributionFor(activeLayer);
+    final attributionUrl =
+        _controller.tileSources.attributionUrlFor(activeLayer);
+    final floorSelectorBottomOffset = attributionText.isNotEmpty ? 42.0 : 14.0;
 
     return Stack(
       children: [
@@ -467,28 +559,39 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
             ),
           ),
           children: [
-            if (activeLayer == CampusMapLayerType.offline)
+            if (!hasOnlineLayer)
               TileLayer(
                 key: const ValueKey(CampusMapLayerType.offline),
                 urlTemplate: widget.theme.tileUrlTemplate,
                 userAgentPackageName: widget.theme.userAgentPackageName,
-                tileProvider: widget.theme.tileProvider ??
-                    CampusOfflineTileProvider(
-                      package: OfflineTilePackage.usacCampusDefault(),
-                    ),
+                tileProvider: widget.theme.tileProvider ?? _offlineTileProvider,
                 maxZoom: 19,
               )
-            else
+            else ...[
               TileLayer(
-                key: ValueKey(activeLayer),
-                urlTemplate: activeLayer.urlTemplate,
-                subdomains: CampusDiskTileProvider.defaultSubdomains,
-                userAgentPackageName: CampusDiskTileProvider.defaultUserAgent,
-                maxNativeZoom: 20,
-                maxZoom: 20,
+                key: ValueKey('${activeLayer.id}:${activeLayerConfig.urlTemplate}'),
+                urlTemplate: activeLayerConfig.urlTemplate,
+                subdomains: activeLayerConfig.subdomains,
+                userAgentPackageName: activeLayerConfig.userAgentPackageName,
+                maxNativeZoom: activeLayerConfig.maxNativeZoom,
+                maxZoom: activeLayerConfig.maxZoom.toDouble(),
                 tileProvider: widget.theme.tileProvider ??
                     _controller.diskTileProviderForLayer(activeLayer),
               ),
+              if (overlayProvider != null &&
+                  activeLayerConfig.overlayUrlTemplate != null)
+                TileLayer(
+                  key: ValueKey(
+                    '${activeLayer.id}:overlay:${activeLayerConfig.overlayUrlTemplate}',
+                  ),
+                  urlTemplate: activeLayerConfig.overlayUrlTemplate!,
+                  subdomains: activeLayerConfig.subdomains,
+                  userAgentPackageName: activeLayerConfig.userAgentPackageName,
+                  maxNativeZoom: activeLayerConfig.maxNativeZoom,
+                  maxZoom: activeLayerConfig.maxZoom.toDouble(),
+                  tileProvider: overlayProvider,
+                ),
+            ],
             if (boundary.isNotEmpty)
               PolygonLayer(
                 polygons: [
@@ -542,11 +645,23 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
             hasSelectionOrFilter: hasSelectionOrFilter,
           ),
 
+        // Atribución legal visible sin traslapar controles ni paneles
+        if (attributionText.isNotEmpty)
+          Positioned(
+            left: 12.0,
+            bottom: bottomObstacleHeight + 6.0,
+            child: SafeArea(
+              top: false,
+              bottom: false,
+              child: _buildAttributionChip(attributionText, attributionUrl),
+            ),
+          ),
+
         // 4. Selector discreto de pisos interiores a la izquierda
         if (selectedBuilding != null && selectedBuilding.floorsCount > 1)
           Positioned(
             left: 12.0,
-            bottom: bottomObstacleHeight + 14.0,
+            bottom: bottomObstacleHeight + floorSelectorBottomOffset,
             child: SafeArea(
               top: false,
               bottom: false,
@@ -616,13 +731,27 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
     );
   }
 
+  void _onSearchQueryChanged(String value) {
+    _searchDebounce?.cancel();
+    if (value.trim().isEmpty) {
+      _controller.clearSearch();
+      setState(() {});
+      return;
+    }
+    setState(() {});
+    _searchDebounce = Timer(const Duration(milliseconds: 150), () {
+      if (!mounted) return;
+      _controller.search(value);
+    });
+  }
+
   // --- Controles superiores ---
 
   Widget _buildTopFloatingBar({
     required bool hasSelectionOrFilter,
   }) {
-    final results = _isSearchExpanded && _searchController.text.isNotEmpty
-        ? _controller.search(_searchController.text)
+    final results = _isSearchExpanded && _searchController.text.trim().isNotEmpty
+        ? _controller.searchResults
         : const <SearchResult>[];
 
     return Positioned(
@@ -667,11 +796,14 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
                   margin: const EdgeInsets.only(top: 8.0),
                   constraints: const BoxConstraints(maxHeight: 230.0),
                   decoration: BoxDecoration(
-                    color: widget.theme.surfaceColor,
                     borderRadius: BorderRadius.circular(18.0),
                     boxShadow: widget.theme.floatingShadow,
                   ),
-                  child: ListView.separated(
+                  child: Material(
+                    color: widget.theme.surfaceColor,
+                    borderRadius: BorderRadius.circular(18.0),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListView.separated(
                     shrinkWrap: true,
                     padding: const EdgeInsets.symmetric(vertical: 6.0),
                     itemCount: results.length,
@@ -701,7 +833,12 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
                           style: widget.theme.subtitleTextStyle,
                         ),
                         onTap: () {
-                          setState(() => _isSearchExpanded = false);
+                          _searchDebounce?.cancel();
+                          _controller.clearSearch();
+                          setState(() {
+                            _searchController.clear();
+                            _isSearchExpanded = false;
+                          });
                           _searchFocusNode.unfocus();
                           if (r.poi != null) {
                             _onPoiTapped(r.poi!, parentBuilding: r.building);
@@ -711,6 +848,7 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
                         },
                       );
                     },
+                  ),
                   ),
                 ),
             ],
@@ -746,7 +884,7 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
                 fontSize: 14.0,
                 color: widget.theme.textPrimaryColor,
               ),
-              onChanged: (_) => setState(() {}),
+              onChanged: _onSearchQueryChanged,
               decoration: InputDecoration(
                 hintText: 'Edificio, facultad, aula o servicio...',
                 hintStyle: widget.theme.subtitleTextStyle.copyWith(
@@ -764,6 +902,8 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
               color: widget.theme.textSecondaryColor,
             ),
             onPressed: () {
+              _searchDebounce?.cancel();
+              _controller.clearSearch();
               setState(() {
                 _searchController.clear();
                 _isSearchExpanded = false;
@@ -780,6 +920,7 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
 
   Widget _buildNavigationModeSelector() {
     final activeMode = _controller.navigationMode;
+    final hasCovered = _controller.hasCoveredPaths;
 
     return Align(
       alignment: Alignment.centerLeft,
@@ -804,8 +945,11 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
             _modeIconButton(
               mode: NavigationMode.covered,
               icon: Icons.umbrella_rounded,
-              tooltip: 'Ruta techada',
+              tooltip: hasCovered
+                  ? 'Ruta techada'
+                  : 'Ruta techada (sin tramos techados en este mapa)',
               isSelected: activeMode == NavigationMode.covered,
+              enabled: hasCovered,
             ),
             const SizedBox(width: 4.0),
             _modeIconButton(
@@ -832,13 +976,18 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
     required IconData icon,
     required String tooltip,
     required bool isSelected,
+    bool enabled = true,
   }) {
+    final iconColor = !enabled
+        ? widget.theme.textSecondaryColor.withValues(alpha: 0.4)
+        : (isSelected ? Colors.white : widget.theme.textPrimaryColor);
+
     return Tooltip(
       message: tooltip,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          onTap: () => _controller.setNavigationMode(mode),
+          onTap: enabled ? () => _controller.setNavigationMode(mode) : null,
           borderRadius: BorderRadius.circular(10.0),
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 180),
@@ -853,7 +1002,7 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
             child: Icon(
               icon,
               size: 20.0,
-              color: isSelected ? Colors.white : widget.theme.textPrimaryColor,
+              color: iconColor,
             ),
           ),
         ),
@@ -1139,6 +1288,7 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
               builder: (context, _) {
                 final activeLayer = _controller.mapLayer;
                 final isDownloading = _controller.isDownloadingCampusCache;
+                final canPrecache = _controller.canPrecacheLayer(activeLayer);
                 final progress = _controller.cacheDownloadProgress;
                 final cacheMb = _controller.tileCacheSizeMb;
 
@@ -1328,6 +1478,18 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
                                 style: widget.theme.subtitleTextStyle,
                               ),
                             ],
+                            if (!canPrecache &&
+                                activeLayer != CampusMapLayerType.offline) ...[
+                              const SizedBox(height: 8.0),
+                              Text(
+                                kIsWeb
+                                    ? 'En navegador Web el caché persistente en disco no está disponible; el navegador administra la caché de teselas automáticamente.'
+                                    : 'La fuente actual (${activeLayer.label}) no autoriza descarga masiva offline. Configura un proveedor autorizado o servidor propio para habilitarla.',
+                                style: widget.theme.subtitleTextStyle.copyWith(
+                                  fontSize: 11.5,
+                                ),
+                              ),
+                            ],
                             const SizedBox(height: 10.0),
                             Row(
                               children: [
@@ -1345,9 +1507,7 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
                                             BorderRadius.circular(12.0),
                                       ),
                                     ),
-                                    onPressed: isDownloading ||
-                                            activeLayer ==
-                                                CampusMapLayerType.offline
+                                    onPressed: isDownloading || !canPrecache
                                         ? null
                                         : () => _controller
                                             .precacheUsacCampusLayer(),
@@ -1818,6 +1978,92 @@ class _UsacCampusMapState extends State<UsacCampusMap> {
     }
 
     return polygons;
+  }
+
+  Widget _buildAttributionChip(String attributionText, String? attributionUrl) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 190.0),
+      child: Material(
+        color: widget.theme.surfaceColor.withValues(alpha: 0.90),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10.0),
+        ),
+        elevation: 1.0,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10.0),
+          onTap: () => _showAttributionDialog(attributionText, attributionUrl),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.info_outline_rounded,
+                  size: 12.0,
+                  color: widget.theme.textSecondaryColor,
+                ),
+                const SizedBox(width: 4.0),
+                Flexible(
+                  child: Text(
+                    attributionText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 10.0,
+                      fontWeight: FontWeight.w500,
+                      color: widget.theme.textSecondaryColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showAttributionDialog(String attributionText, String? attributionUrl) {
+    showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: widget.theme.surfaceColor,
+        title: const Text('Atribución del mapa'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(attributionText),
+            if (attributionUrl != null && attributionUrl.isNotEmpty) ...[
+              const SizedBox(height: 8.0),
+              SelectableText(
+                attributionUrl,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: widget.theme.selectedPinColor,
+                ),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          if (attributionUrl != null &&
+              attributionUrl.isNotEmpty &&
+              widget.onAttributionTap != null)
+            TextButton(
+              onPressed: () {
+                Navigator.of(ctx).pop();
+                widget.onAttributionTap!(attributionUrl);
+              },
+              child: const Text('Abrir enlace'),
+            ),
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: const Text('Cerrar'),
+          ),
+        ],
+      ),
+    );
   }
 }
 

@@ -20,6 +20,7 @@ class PoiDetailSheet extends StatefulWidget {
   final VoidCallback? onClose;
   final CampusCommunityRepository? communityRepository;
   final int initialTabIndex;
+  final bool hasCoveredPaths;
 
   const PoiDetailSheet({
     super.key,
@@ -32,6 +33,7 @@ class PoiDetailSheet extends StatefulWidget {
     this.onClose,
     this.communityRepository,
     this.initialTabIndex = 0,
+    this.hasCoveredPaths = true,
   });
 
   static Future<void> show({
@@ -44,6 +46,7 @@ class PoiDetailSheet extends StatefulWidget {
     void Function(NavigationMode mode)? onNavigate,
     CampusCommunityRepository? communityRepository,
     int initialTabIndex = 0,
+    bool hasCoveredPaths = true,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -59,6 +62,7 @@ class PoiDetailSheet extends StatefulWidget {
         onClose: () => Navigator.of(ctx).pop(),
         communityRepository: communityRepository,
         initialTabIndex: initialTabIndex,
+        hasCoveredPaths: hasCoveredPaths,
       ),
     );
   }
@@ -408,11 +412,16 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
                           ),
                           const SizedBox(width: 8.0),
                           IconButton.filledTonal(
-                            tooltip: 'Ruta Techada (Lluvia)',
+                            tooltip: widget.hasCoveredPaths
+                                ? 'Ruta Techada (Lluvia)'
+                                : 'Ruta Techada (sin tramos techados en este mapa)',
                             icon: const Icon(Icons.roofing),
-                            onPressed: () {
-                              widget.onNavigate?.call(NavigationMode.covered);
-                            },
+                            onPressed: widget.hasCoveredPaths
+                                ? () {
+                                    widget.onNavigate
+                                        ?.call(NavigationMode.covered);
+                                  }
+                                : null,
                           ),
                           IconButton.filledTonal(
                             tooltip: 'Ruta Accesible (Sin Gradas)',
