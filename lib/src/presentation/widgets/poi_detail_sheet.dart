@@ -6,7 +6,7 @@ import '../../models/campus_poi.dart';
 import '../../models/navigation_mode.dart';
 import '../../models/rating_classification.dart';
 import '../themes/usac_map_theme.dart';
-import 'community_forum_view.dart';
+import 'campus_map_pin.dart';
 import 'community_reviews_view.dart';
 import 'rating_classification_badge.dart';
 
@@ -78,9 +78,9 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
     _communityRepo =
         widget.communityRepository ?? CampusCommunityRepository.instance;
     _tabController = TabController(
-      length: 3,
+      length: 2,
       vsync: this,
-      initialIndex: widget.initialTabIndex.clamp(0, 2),
+      initialIndex: widget.initialTabIndex.clamp(0, 1),
     );
   }
 
@@ -116,7 +116,6 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
       _targetId,
       category: _targetCategory,
     );
-    final comments = _communityRepo.getComments(_targetId);
 
     final mediaHeight = MediaQuery.of(context).size.height;
 
@@ -124,45 +123,50 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
       constraints: BoxConstraints(
         maxHeight: mediaHeight * 0.82,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.0)),
+      decoration: BoxDecoration(
+        color: widget.theme.surfaceColor,
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(widget.theme.sheetBorderRadius),
+        ),
+        boxShadow: widget.theme.floatingShadow,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 40.0,
-              height: 4.0,
-              margin: const EdgeInsets.only(top: 12.0, bottom: 8.0),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade300,
-                borderRadius: BorderRadius.circular(2.0),
+      child: SafeArea(
+        top: false,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Drag handle
+            Center(
+              child: Container(
+                width: 38.0,
+                height: 4.0,
+                margin: const EdgeInsets.only(top: 10.0, bottom: 10.0),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(2.0),
+                ),
               ),
             ),
-          ),
 
-          // Header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(12.0),
-                  decoration: BoxDecoration(
-                    color: widget.theme.primaryColor.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12.0),
+            // Header
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(12.0),
+                    decoration: BoxDecoration(
+                      color: widget.theme.surfaceMutedColor,
+                      borderRadius: BorderRadius.circular(14.0),
+                    ),
+                    child: Icon(
+                      campusCategoryIcon(category),
+                      color: widget.theme.primaryColor,
+                      size: 26.0,
+                    ),
                   ),
-                  child: Icon(
-                    _getCategoryIcon(category),
-                    color: widget.theme.primaryColor,
-                    size: 28.0,
-                  ),
-                ),
                 const SizedBox(width: 14.0),
                 Expanded(
                   child: Column(
@@ -304,10 +308,6 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
                 icon: const Icon(Icons.star_rounded, size: 18.0),
                 text: 'Reseñas (${aggregate.totalReviews})',
               ),
-              Tab(
-                icon: const Icon(Icons.forum_outlined, size: 18.0),
-                text: 'Foro (${comments.length})',
-              ),
             ],
           ),
 
@@ -342,7 +342,7 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
                               backgroundColor: Colors.grey.shade100,
                               side: BorderSide(color: Colors.grey.shade300),
                               avatar: Icon(
-                                _getCategoryIcon(p.category),
+                                campusCategoryIcon(p.category),
                                 size: 16.0,
                               ),
                             );
@@ -440,54 +440,12 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
                     repository: _communityRepo,
                   ),
                 ),
-
-                // Tab 2: Foro de Discusión en Tiempo Real
-                SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(20.0, 16.0, 20.0, 24.0),
-                  child: CommunityForumView(
-                    targetId: _targetId,
-                    targetName: _targetName,
-                    theme: widget.theme,
-                    repository: _communityRepo,
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
-  }
-
-  IconData _getCategoryIcon(String cat) {
-    switch (cat.toLowerCase()) {
-      case 'faculty':
-        return Icons.school;
-      case 'library':
-      case 'bibliotecas':
-        return Icons.local_library;
-      case 'administrative':
-      case 'oficinas':
-        return Icons.account_balance;
-      case 'health':
-        return Icons.local_hospital;
-      case 'sports':
-        return Icons.sports_soccer;
-      case 'plaza':
-      case 'monumentos':
-        return Icons.flag;
-      case 'cafeterias':
-        return Icons.restaurant;
-      case 'cajeros':
-        return Icons.atm;
-      case 'sanitarios':
-        return Icons.wc;
-      case 'laboratorios':
-        return Icons.biotech;
-      case 'aulas':
-        return Icons.meeting_room;
-      default:
-        return Icons.place;
-    }
   }
 }

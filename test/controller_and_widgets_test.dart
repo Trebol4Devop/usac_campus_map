@@ -155,6 +155,15 @@ void main() {
       controller.clearRoute();
       expect(controller.currentRoute, isNull);
 
+      expect(controller.mapLayer, equals(CampusMapLayerType.hybrid));
+      expect(controller.showBuildingPolygons, isTrue);
+
+      controller.setMapLayer(CampusMapLayerType.satellite);
+      expect(controller.mapLayer, equals(CampusMapLayerType.satellite));
+
+      controller.toggleBuildingPolygons();
+      expect(controller.showBuildingPolygons, isFalse);
+
       controller.dispose();
     });
   });
@@ -274,6 +283,93 @@ void main() {
 
       expect(find.byType(UsacCampusMap), findsOneWidget);
       expect(find.byType(FlutterMap), findsOneWidget);
+
+      controller.dispose();
+    });
+
+    testWidgets(
+        'UsacCampusMap mobile-first sheet, category filter, and active route on 360px screen',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final controller = UsacCampusMapController(repository: repository);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: UsacCampusMap(
+              controller: controller,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Sheet header and category chips visible; clear button and mode selector hidden initially
+      expect(find.text('Explorar Campus'), findsOneWidget);
+      expect(find.text('Facultades'), findsOneWidget);
+      expect(find.text('Cafeterías'), findsOneWidget);
+      expect(find.byTooltip('Limpiar selección y filtros'), findsNothing);
+      expect(find.byTooltip('A pie'), findsNothing);
+      expect(find.byTooltip('En vehículo'), findsNothing);
+
+      // Tap Facultades category chip -> filters to Edificio T-3 (1 match) and shows clear button
+      await tester.tap(find.text('Facultades').last);
+      await tester.pump();
+
+      expect(find.text('Facultades'), findsNWidgets(2));
+      expect(find.text('1'), findsOneWidget);
+      expect(find.text('Edificio T-3'), findsOneWidget);
+      expect(find.byTooltip('Limpiar selección y filtros'), findsOneWidget);
+
+      // Tap clear button -> restores Explorar Campus and hides clear button
+      await tester.tap(find.byTooltip('Limpiar selección y filtros'));
+      await tester.pump();
+      expect(find.text('Explorar Campus'), findsOneWidget);
+      expect(find.byTooltip('Limpiar selección y filtros'), findsNothing);
+
+      // Start route -> hides exploration sheet and shows ActiveRouteSummaryCard, TurnByTurnBanner, and mode selector
+      final t3 = repository.buildingsById['t-3']!;
+      final biblio = repository.buildingsById['biblio']!;
+      controller.startRouteBetweenBuildings(origin: t3, destination: biblio);
+      await tester.pump();
+
+      expect(find.byType(TurnByTurnBanner), findsOneWidget);
+      expect(find.byType(ActiveRouteSummaryCard), findsOneWidget);
+      expect(find.text('Finalizar'), findsOneWidget);
+      expect(find.text('Explorar Campus'), findsNothing);
+      expect(find.byTooltip('A pie'), findsOneWidget);
+      expect(find.byTooltip('Ruta techada'), findsOneWidget);
+      expect(find.byTooltip('Ruta accesible'), findsOneWidget);
+      expect(find.byTooltip('En vehículo'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('En vehículo'));
+      await tester.pump();
+      expect(controller.navigationMode, equals(NavigationMode.vehicle));
+
+      // Open layers & offline cache bottom sheet and verify 360px layout without overflow
+      await tester.tap(find.byTooltip('Capas del mapa y caché offline'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Capas del mapa'), findsOneWidget);
+      expect(find.text('Híbrido'), findsOneWidget);
+      expect(find.text('Satélite'), findsOneWidget);
+      expect(find.text('Calles'), findsOneWidget);
+      expect(find.text('Offline'), findsOneWidget);
+      expect(find.text('Mostrar polígonos de referencia'), findsOneWidget);
+      expect(find.text('Guardar campus en caché'), findsOneWidget);
+      expect(find.text('Limpiar caché'), findsOneWidget);
+
+      await tester.tap(find.text('Satélite'));
+      await tester.pump();
+      expect(controller.mapLayer, equals(CampusMapLayerType.satellite));
+
+      await tester.tap(find.byType(Switch));
+      await tester.pump();
+      expect(controller.showBuildingPolygons, isFalse);
 
       controller.dispose();
     });

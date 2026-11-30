@@ -82,7 +82,10 @@ class TurnByTurnBanner extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 4.0),
-                      Row(
+                      Wrap(
+                        spacing: 6.0,
+                        runSpacing: 2.0,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text(
                             '${displayDistance.toStringAsFixed(0)} m',
@@ -92,10 +95,8 @@ class TurnByTurnBanner extends StatelessWidget {
                               fontWeight: FontWeight.w500,
                             ),
                           ),
-                          const SizedBox(width: 8.0),
                           const Text('•',
                               style: TextStyle(color: Colors.white54)),
-                          const SizedBox(width: 8.0),
                           Text(
                             '~$displayMinutes min',
                             style: const TextStyle(
@@ -104,10 +105,8 @@ class TurnByTurnBanner extends StatelessWidget {
                               fontWeight: FontWeight.w500,
                             ),
                           ),
-                          const SizedBox(width: 8.0),
                           const Text('•',
                               style: TextStyle(color: Colors.white54)),
-                          const SizedBox(width: 8.0),
                           Text(
                             _getModeLabel(route.mode),
                             style: TextStyle(
