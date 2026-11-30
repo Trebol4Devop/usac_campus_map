@@ -1,6 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:usac_campus_map/usac_campus_map.dart';
 
 void main() {
@@ -124,6 +128,98 @@ void main() {
 
       provider.getImage(const TileCoordinates(10, 10, 15), TileLayer());
       expect(customLoaderCalled, isTrue);
+    });
+  });
+
+  group('CampusDiskTileProvider persistent cache & offline resilience', () {
+    late Directory tempDir;
+
+    setUp(() async {
+      tempDir = await Directory.systemTemp.createTemp('usac_tile_cache_test_');
+    });
+
+    tearDown(() async {
+      if (await tempDir.exists()) {
+        await tempDir.delete(recursive: true);
+      }
+    });
+
+    test('precacheArea downloads missing tiles, skips cached ones, and tracks size/clear',
+        () async {
+      var httpCalls = 0;
+      final fakePng = TileProvider.transparentImage;
+      final mockClient = MockClient((request) async {
+        httpCalls++;
+        expect(request.headers['User-Agent'], equals('edu.usac.campus_map'));
+        return http.Response.bytes(fakePng, 200);
+      });
+
+      final provider = CampusDiskTileProvider(
+        layer: CampusMapLayerType.hybrid,
+        httpClient: mockClient,
+        baseDirectoryResolver: () async => tempDir,
+      );
+
+      final progressValues = <double>[];
+      await provider.precacheArea(
+        targetLayer: CampusMapLayerType.hybrid,
+        minLat: 14.5860,
+        maxLat: 14.5875,
+        minLng: -90.5535,
+        maxLng: -90.5515,
+        minZoom: 15,
+        maxZoom: 16,
+        concurrency: 4,
+        onProgress: progressValues.add,
+      );
+
+      expect(httpCalls, greaterThan(0));
+      expect(progressValues.last, equals(1.0));
+
+      final sizeBytes = await provider.getCacheSizeBytes();
+      expect(sizeBytes, equals(httpCalls * fakePng.length));
+
+      // Second precache skips already-cached tiles without network calls.
+      final previousCalls = httpCalls;
+      await provider.precacheArea(
+        targetLayer: CampusMapLayerType.hybrid,
+        minLat: 14.5860,
+        maxLat: 14.5875,
+        minLng: -90.5535,
+        maxLng: -90.5515,
+        minZoom: 15,
+        maxZoom: 16,
+      );
+      expect(httpCalls, equals(previousCalls));
+
+      await provider.clearCache();
+      expect(await provider.getCacheSizeBytes(), equals(0));
+      provider.dispose();
+    });
+
+    test('handles offline/network errors silently without throwing', () async {
+      final failingClient = MockClient((_) async {
+        throw const SocketException('No internet');
+      });
+
+      final provider = CampusDiskTileProvider(
+        layer: CampusMapLayerType.satellite,
+        httpClient: failingClient,
+        baseDirectoryResolver: () async => tempDir,
+      );
+
+      await provider.precacheArea(
+        targetLayer: CampusMapLayerType.satellite,
+        minLat: 14.5860,
+        maxLat: 14.5870,
+        minLng: -90.5530,
+        maxLng: -90.5520,
+        minZoom: 15,
+        maxZoom: 15,
+      );
+
+      expect(await provider.getCacheSizeBytes(), equals(0));
+      provider.dispose();
     });
   });
 }

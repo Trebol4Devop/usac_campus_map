@@ -11,6 +11,10 @@ import '../models/campus_poi.dart';
 import '../models/campus_route.dart';
 import '../models/navigation_mode.dart';
 import '../models/navigation_tracking_state.dart';
+import '../presentation/offline/campus_disk_tile_provider.dart';
+
+export '../presentation/offline/campus_disk_tile_provider.dart'
+    show CampusMapLayerType, CampusMapLayerTypeX;
 
 class UsacCampusMapController extends ChangeNotifier {
   final CampusDataRepository repository;
@@ -40,15 +44,27 @@ class UsacCampusMapController extends ChangeNotifier {
   CampusCommunityRepository _communityRepository =
       CampusCommunityRepository.instance;
 
+  CampusMapLayerType _mapLayer = CampusMapLayerType.hybrid;
+  bool _showBuildingPolygons = true;
+  bool _isDownloadingCampusCache = false;
+  double _cacheDownloadProgress = 0.0;
+  int _tileCacheSizeBytes = 0;
+  final Map<CampusMapLayerType, CampusDiskTileProvider> _diskTileProviders = {};
+  final CampusDiskTileProvider Function(CampusMapLayerType)?
+      _diskTileProviderBuilder;
+
   UsacCampusMapController({
     CampusDataRepository? repository,
     MapController? mapController,
     this.onVoicePrompt,
     CampusCommunityRepository? communityRepository,
+    CampusDiskTileProvider Function(CampusMapLayerType)?
+        diskTileProviderBuilder,
   })  : repository = repository ?? CampusDataRepository(),
         mapController = mapController ?? MapController(),
         _communityRepository =
-            communityRepository ?? CampusCommunityRepository.instance {
+            communityRepository ?? CampusCommunityRepository.instance,
+        _diskTileProviderBuilder = diskTileProviderBuilder {
     _routeEngine = RouteEngine(repository: this.repository);
     _searchEngine = SearchEngine(repository: this.repository);
   }
@@ -74,6 +90,83 @@ class UsacCampusMapController extends ChangeNotifier {
   List<LatLng> get boundary => repository.boundary;
   bool get followUserHeading => _followUserHeading;
   CampusCommunityRepository get communityRepository => _communityRepository;
+  CampusMapLayerType get mapLayer => _mapLayer;
+  bool get showBuildingPolygons => _showBuildingPolygons;
+  bool get isDownloadingCampusCache => _isDownloadingCampusCache;
+  double get cacheDownloadProgress => _cacheDownloadProgress;
+  int get tileCacheSizeBytes => _tileCacheSizeBytes;
+  double get tileCacheSizeMb => _tileCacheSizeBytes / (1024 * 1024);
+
+  CampusDiskTileProvider diskTileProviderForLayer(CampusMapLayerType type) {
+    return _diskTileProviders.putIfAbsent(
+      type,
+      () => _diskTileProviderBuilder != null
+          ? _diskTileProviderBuilder!(type)
+          : CampusDiskTileProvider(layer: type),
+    );
+  }
+
+  void setMapLayer(CampusMapLayerType type) {
+    if (_mapLayer != type) {
+      _mapLayer = type;
+      notifyListeners();
+    }
+  }
+
+  void toggleBuildingPolygons() {
+    _showBuildingPolygons = !_showBuildingPolygons;
+    notifyListeners();
+  }
+
+  Future<void> refreshTileCacheSize() async {
+    final provider = diskTileProviderForLayer(_mapLayer);
+    _tileCacheSizeBytes = await provider.getCacheSizeBytes();
+    notifyListeners();
+  }
+
+  Future<void> precacheUsacCampusLayer({CampusMapLayerType? layer}) async {
+    final targetLayer = layer ?? _mapLayer;
+    if (targetLayer == CampusMapLayerType.offline ||
+        _isDownloadingCampusCache) {
+      return;
+    }
+
+    _isDownloadingCampusCache = true;
+    _cacheDownloadProgress = 0.0;
+    notifyListeners();
+
+    try {
+      final provider = diskTileProviderForLayer(targetLayer);
+      await provider.precacheArea(
+        targetLayer: targetLayer,
+        onProgress: (progress) {
+          _cacheDownloadProgress = progress;
+          notifyListeners();
+        },
+      );
+      _tileCacheSizeBytes = await provider.getCacheSizeBytes();
+    } finally {
+      _isDownloadingCampusCache = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> clearTileCache() async {
+    final provider = diskTileProviderForLayer(_mapLayer);
+    await provider.clearCache();
+    _tileCacheSizeBytes = 0;
+    _cacheDownloadProgress = 0.0;
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    for (final provider in _diskTileProviders.values) {
+      provider.dispose();
+    }
+    _diskTileProviders.clear();
+    super.dispose();
+  }
 
   set communityRepository(CampusCommunityRepository repo) {
     _communityRepository = repo;
