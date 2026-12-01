@@ -16,9 +16,13 @@ Esta carpeta está estructurada por dominio técnico para que cualquier desarrol
 | :--- | :--- | :--- |
 | **Arquitectura** | [`architecture/overview.md`](architecture/overview.md) | Capas internas (`models`, `core`, `engine`, `controllers`, `presentation`), flujo de estado, inventario del dataset empaquetado y limitaciones conocidas. |
 | **Legal y Comercial** | [`legal/tiles-and-licensing.md`](legal/tiles-and-licensing.md) | Restricciones de Google Maps / OSM / Esri, reglas de precacheo masivo (`allowBulkPrecache`), atribución obligatoria y opciones comerciales recomendadas. |
-| **Hoja de Ruta** | [`roadmap/master-plan.md`](roadmap/master-plan.md) | Plan maestro por fases (Fase 1 completada; Fases 2 y 3 planificadas) para llevar la librería a nivel Waze / Google Maps en una aplicación comercial. |
-| **Hoja de Ruta** | [`roadmap/phase-1-hardening.md`](roadmap/phase-1-hardening.md) | Registro técnico detallado de la Fase 1: blindaje legal de teselas, correcciones de bugs críticos, soporte Web, cambios de API y verificación. |
-| **Guías Prácticas** | [`guides/tile-providers-setup.md`](guides/tile-providers-setup.md) | Ejemplos listos para producción con MapTiler, Mapbox, Stadia Maps, servidor propio / Cloudflare R2, modo 100% offline y manejo de atribución. |
+| **Hoja de Ruta** | [`roadmap/master-plan.md`](roadmap/master-plan.md) | Plan maestro por fases (Fase 1, Fase 2 y Fase 3) para llevar la librería a nivel Waze / Google Maps en una aplicación comercial. |
+| **Hoja de Ruta** | [`roadmap/phase-1-hardening.md`](roadmap/phase-1-hardening.md) | Registro técnico detallado de la Fase 1: blindaje legal de teselas, correcciones de bugs críticos, cambios de API y verificación. |
+| **Hoja de Ruta** | [`roadmap/phase-2-architecture.md`](roadmap/phase-2-architecture.md) | Registro técnico de la Fase 2: modularización UI, `SpatialGridIndex`, parseo en `compute`, abstracción de comunidad, modo oscuro y hooks comerciales. |
+| **Hoja de Ruta** | [`roadmap/phase-3-waze-experience.md`](roadmap/phase-3-waze-experience.md) | Registro técnico de la Fase 3: vector tiles/PMTiles, filtro Kalman GPS, cámara animada + brújula, turn-by-turn inteligente, incidentes y OTA SHA-256. |
+| **Guías Prácticas** | [`guides/tile-providers-setup.md`](guides/tile-providers-setup.md) | Ejemplos listos para producción con MapTiler, Mapbox, Stadia Maps, servidor propio / Cloudflare R2 (PMTiles/XYZ), modo 100% offline y manejo de atribución. |
+| **Guías Prácticas** | [`guides/commercial-extensibility.md`](guides/commercial-extensibility.md) | Integración de backend remoto de reseñas, modo oscuro, capas patrocinadas (`customMapLayers`), `detailSheetFooterBuilder` y `featureGate`. |
+| **Guías Prácticas** | [`guides/vector-ota-and-incidents.md`](guides/vector-ota-and-incidents.md) | Configuración de teselas vectoriales PMTiles, manifiesto OTA con SHA-256 y repositorio de alertas en vivo tipo Waze. |
 
 ---
 

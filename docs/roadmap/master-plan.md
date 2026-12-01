@@ -14,9 +14,9 @@ flowchart LR
 
 | Fase | Enfoque principal | Estado | Documento detallado |
 | :---: | :--- | :---: | :--- |
-| **Fase 1** | Eliminación de tiles ilegales, política de precacheo, atribución obligatoria y corrección de bugs críticos (`BUG-01` a `BUG-08`) | **Completada** | [`phase-1-hardening.md`](phase-1-hardening.md) |
-| **Fase 2** | Modularización de UI, abstracción de backend de comunidad, rendimiento (`compute`, memoización, `SpatialGridIndex`), modo oscuro y extensibilidad comercial | **Planificada** | — |
-| **Fase 3** | Mapas vectoriales (PMTiles / rotación legible), cámara fluida + brújula, filtro Kalman GPS, instrucciones turn-by-turn inteligentes, OTA SHA-256 y alertas en vivo | **Planificada** | — |
+| **Fase 1** | Eliminación de tiles ilegales, política de precacheo, atribución obligatoria y corrección de bugs críticos | **Completada** | [`phase-1-hardening.md`](phase-1-hardening.md) |
+| **Fase 2** | Modularización de UI, abstracción de backend de comunidad, rendimiento (`compute`, memoización, `SpatialGridIndex`), modo oscuro y extensibilidad comercial | **Completada** | [`phase-2-architecture.md`](phase-2-architecture.md) |
+| **Fase 3** | Mapas vectoriales (PMTiles / rotación legible), cámara fluida + brújula, filtro Kalman GPS, instrucciones turn-by-turn inteligentes, OTA SHA-256 y alertas en vivo | **Completada** | [`phase-3-waze-experience.md`](phase-3-waze-experience.md) |
 
 ---
 

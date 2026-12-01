@@ -10,7 +10,8 @@ Este documento describe la estructura interna de la librería `usac_campus_map` 
 flowchart TD
     subgraph Presentation["Capa de Presentación (lib/src/presentation)"]
         MapView["UsacCampusMap (map_view.dart)"]
-        Theme["UsacMapTheme"]
+        MapModules["Submódulos (widgets/map/*): SearchOverlay · MapControls · ExploreSheet · LayersSheet · AttributionChip · LayerBuilder"]
+        Theme["UsacMapTheme (Light & Dark)"]
         Widgets["TurnByTurnBanner · ActiveRouteSummaryCard · PoiDetailSheet · FloorSelector · CampusCategoryBar · CampusPlaceCard · CommunityReviewsView"]
         TileProviders["CampusDiskTileProvider · CampusOfflineTileProvider"]
     end
@@ -20,17 +21,18 @@ flowchart TD
     end
 
     subgraph Engine["Motores de Negocio (lib/src/engine)"]
-        DataRepo["CampusDataRepository"]
-        RouteEng["RouteEngine"]
+        DataRepo["CampusDataRepository (compute Isolate)"]
+        RouteEng["RouteEngine (A* + SpatialGridIndex)"]
         SearchEng["SearchEngine (Búsqueda Difusa con Alias)"]
         NavEng["RealtimeNavigationEngine"]
         Voice["NavigationVoiceNotifier"]
-        Community["CampusCommunityRepository (In-Memory)"]
+        Community["CampusCommunityRepository (Abstract) + InMemoryCampusCommunityRepository"]
     end
 
     subgraph Core["Núcleo Algorítmico y Offline (lib/src/core)"]
         AStar["AStar + PriorityQueue"]
         Snap["SnapToPath"]
+        Spatial["SpatialGridIndex"]
         Dist["DistanceCalculator"]
         OfflineMeta["OfflineTilePackage · TileIndex"]
     end
@@ -40,12 +42,14 @@ flowchart TD
     end
 
     Presentation --> Controllers
+    MapView --> MapModules
     MapView --> TileProviders
     MapView --> Theme
     MapView --> Widgets
     Controllers --> Engine
     RouteEng --> AStar
     RouteEng --> Snap
+    RouteEng --> Spatial
     RouteEng --> Dist
     NavEng --> Snap
     NavEng --> Dist
@@ -73,24 +77,26 @@ Exporta toda la API pública del paquete: controlador, algoritmos, utilidades of
 ### 2.3 `lib/src/core/`
 * **`algorithms/a_star.dart` y `priority_queue.dart`**: Implementación de búsqueda A\* sobre `adjacencyList` con pesos diferenciados por `NavigationMode` y generación de pasos `RouteStep`.
 * **`algorithms/snap_to_path.dart`**: Proyección ortogonal en plano local aproximado (lat/lng a metros) para ajustar coordenadas GPS sobre segmentos de ruta o red peatonal.
+* **`algorithms/spatial_grid_index.dart`** *(introducido en Fase 2)*: Índice espacial de grilla uniforme para consultas por radio y vecino más cercano en $O(1)$ amortizado.
 * **`utils/distance_calculator.dart`**: Distancia Haversine, rumbo inicial (`calculateBearing`) y prueba punto-en-polígono (`isPointInPolygon`).
 * **`offline/tile_coordinates.dart` y `offline_tile_package.dart`**: Conversión Slippy Map (`TileIndex`) y descriptor de límites/zoom (`OfflineTilePackage.usacCampusDefault()`).
 
 ### 2.4 `lib/src/engine/`
-* **`campus_data_repository.dart`**: Carga asíncrona y parseo de GeoJSON/grafo en `loadFromAssets` y `loadFromJson`. Expone `hasCoveredPaths`.
-* **`route_engine.dart`**: Resuelve origen (`snapCoordinate`), busca entradas óptimas del edificio o POI destino y ejecuta `AStar`.
+* **`campus_data_repository.dart`**: Carga paralela y decodificación en background (`compute` Isolate en `loadFromAssets` / `loadFromJsonStringsAsync`, manteniendo `loadFromJson` síncrono). Expone `hasCoveredPaths`.
+* **`route_engine.dart`**: Resuelve origen (con `snapCoordinate` acelerado por `SpatialGridIndex`), busca entradas óptimas del edificio o POI destino y ejecuta `AStar`.
 * **`search_engine.dart`**: Búsqueda difusa con normalización de tildes/ñ, distancia de Levenshtein, aliases populares sancarlistas (`_sancarlistaAliases`, ej. `"el iglu"`, `"fiusac"`, `"5b"`) y filtrado por categoría.
 * **`realtime_navigation_engine.dart` y `navigation_voice_notifier.dart`**: Seguimiento continuo por GPS, cálculo de ETA por modo/velocidad, detección de llegada, detección de desvío fuera de ruta con cooldown configurable, recálculo y emisión de avisos de voz.
-* **`campus_community_repository.dart`**: Repositorio en memoria para reseñas y calificaciones por categoría con control de "me gusta" por sesión (`isReviewLiked`).
+* **`campus_community_repository.dart`**: Contrato abstracto `CampusCommunityRepository` con métodos síncronos/asíncronos y su implementación local `InMemoryCampusCommunityRepository` (con `seedMockData` opcional).
 
 ### 2.5 `lib/src/controllers/`
 * **`usac_campus_map_controller.dart`**: `ChangeNotifier` central que coordina `CampusDataRepository`, `RouteEngine`, `SearchEngine`, `RealtimeNavigationEngine`, `MapController` (`flutter_map`), capas activas (`CampusMapLayerType`), fuentes de teselas (`CampusTileSourcesConfig`) y caché en disco.
 
 ### 2.6 `lib/src/presentation/`
-* **`widgets/map_view.dart`**: Orquestador visual principal `UsacCampusMap` (`MapView`) con mapa interactivo, búsqueda flotante con debounce, atribución legal visible, selector de piso y panel de exploración/navegación.
-* **`offline/campus_disk_tile_provider.dart`**: `TileProvider` cache-first en disco (`<appSupportDir>/map_tiles_cache/<namespace>/<z>/<x>/<y>.tile`) respetando `allowDiskCache`, `allowBulkPrecache` y compatibilidad Web.
-* **`offline/campus_offline_tile_provider.dart`**: `TileProvider` para assets locales empaquetados con verificación previa de `AssetManifest` y fallback silencioso a tesela transparente.
-* **`themes/usac_map_theme.dart`**: Tema visual configurable (`UsacMapTheme`) e inyección de `tileSources` y `tileProvider`.
+* **`widgets/map_view.dart`**: Orquestador principal `UsacCampusMap` (`MapView`) con memoización de capas/lugares y hooks de extensibilidad comercial (`customMapLayers`, `placeCardBuilder`, `detailSheetFooterBuilder`, `featureGate`).
+* **`widgets/map/`** *(introducido en Fase 2)*: Submódulos desacoplados (`CampusSearchOverlay`, `CampusMapControls`, `CampusNavigationModeSelector`, `CampusExploreSheet`, `CampusLayersSheet`, `CampusAttributionChip`, `CampusMapLayerBuilder`, `CampusMapFeatures`).
+* **`offline/campus_disk_tile_provider.dart`**: `TileProvider` cache-first en disco (`<appSupportDir>/map_tiles_cache/<namespace>/<z>/<x>/<y>.tile`) respetando `allowDiskCache` y `allowBulkPrecache`.
+* **`offline/campus_offline_tile_provider.dart`**: `TileProvider` para assets locales empaquetados con fallback silencioso a tesela transparente.
+* **`themes/usac_map_theme.dart`**: Tema visual configurable (`UsacMapTheme` y `UsacMapTheme.dark()` / `fromBrightness`) e inyección de `tileSources` y `tileProvider`.
 
 ---
 
@@ -122,7 +128,9 @@ Datos verificados directamente sobre los archivos incluidos en el paquete:
 
 ## 5. Estado de Evolución
 
-* **Fase 1 (Completada):** Blindaje legal de teselas, atribución, soporte Web en proveedores de teselas y correcciones críticas (`BUG-01` a `BUG-08`) ([`phase-1-hardening.md`](../roadmap/phase-1-hardening.md)).
-* **Fases 2 y 3 (Planificadas):** Descritas en [`master-plan.md`](../roadmap/master-plan.md).
+Las tres fases del plan maestro quedaron completadas:
+* **Fase 1:** Blindaje legal de teselas, atribución y correcciones críticas ([`phase-1-hardening.md`](../roadmap/phase-1-hardening.md)).
+* **Fase 2:** Modularización de `map_view.dart`, `SpatialGridIndex`, parseo en `compute`, abstracción de `CampusCommunityRepository`, modo oscuro y hooks comerciales ([`phase-2-architecture.md`](../roadmap/phase-2-architecture.md)).
+* **Fase 3:** Teselas vectoriales/PMTiles, `GpsKalmanFilter`, `CampusHeadingFusion` + `CampusMapCameraAnimator`, turn-by-turn agrupado con referencias y alternativas, `CampusIncidentRepository` y `CampusOtaService` con SHA-256 ([`phase-3-waze-experience.md`](../roadmap/phase-3-waze-experience.md)).
 
-> **Nota sobre datos de campo:** El archivo empaquetado `assets/graph/campus_graph.json` conserva 0 aristas `covered` hasta realizar el levantamiento físico de pasillos techados, por lo cual `hasCoveredPaths` se expone en `false` y la interfaz deshabilita dicho modo hasta contar con datos reales.
+> **Nota sobre datos de campo:** El archivo empaquetado `assets/graph/campus_graph.json` conserva 0 aristas `covered` hasta realizar el levantamiento físico de pasillos techados, los cuales pueden desplegarse sin actualizar la app mediante `CampusOtaService`.
