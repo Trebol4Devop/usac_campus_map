@@ -1,29 +1,119 @@
 import '../models/campus_review.dart';
 import '../models/rating_classification.dart';
 
-/// Repositorio local en memoria para reseñas y calificaciones.
-/// Permite registrar esquemas de clasificación personalizados por categoría
-/// (sanitarios, cafeterías, aulas, bibliotecas, etc.) sin depender de Supabase ni Cloudflare.
-class CampusCommunityRepository {
-  static final CampusCommunityRepository _singleton =
-      CampusCommunityRepository._internal();
-  factory CampusCommunityRepository() => _singleton;
-  static CampusCommunityRepository get instance => _singleton;
+/// Contrato abstracto para repositorios de reseñas y calificaciones del campus.
+///
+/// Permite conectar un backend real (Supabase, Firebase o API REST propia)
+/// extendiendo esta clase con `super.base()`, mientras conserva los factories
+/// predeterminados respaldados por [InMemoryCampusCommunityRepository] para
+/// desarrollo, demos y pruebas unitarias.
+abstract class CampusCommunityRepository {
+  CampusCommunityRepository.base();
+
+  static CampusCommunityRepository get instance =>
+      InMemoryCampusCommunityRepository.instance;
+
+  factory CampusCommunityRepository() =>
+      InMemoryCampusCommunityRepository.instance;
+
+  /// Crea una instancia aislada en memoria (útil para tests o sesiones demo).
+  factory CampusCommunityRepository.isolated({bool seedMockData = true}) =>
+      InMemoryCampusCommunityRepository.isolated(seedMockData: seedMockData);
+
+  /// Registra o sobrescribe una configuración de clasificación por categoría.
+  void registerClassification(RatingClassificationConfig config);
+
+  /// Obtiene la configuración de clasificación para una categoría (o general).
+  RatingClassificationConfig getClassification(String category);
+
+  /// Obtiene el agregado precomputado para un edificio o POI.
+  CampusRatingAggregate getAggregate(String targetId, {String? category});
+
+  /// Obtiene las reseñas actualmente disponibles para [targetId].
+  List<CampusReview> getReviews(String targetId);
+
+  /// Envía o actualiza una reseña de forma síncrona sobre la caché local.
+  CampusReview submitReview({
+    required String targetId,
+    required String targetType,
+    required String targetCategory,
+    required int rating,
+    String? comment,
+    Map<String, bool>? tags,
+    String authorAlias = 'Estudiante Sancarlista',
+    String? authorCarrera,
+    bool authorIsVerified = true,
+  });
+
+  /// Indica si el usuario actual marcó como útil una reseña en la sesión.
+  bool isReviewLiked(String reviewId);
+
+  /// Alterna el estado "me gusta / útil" de una reseña.
+  void toggleLikeReview(String targetId, String reviewId);
+
+  /// Sincroniza desde un backend remoto las reseñas y agregados de [targetId].
+  ///
+  /// Las implementaciones locales en memoria pueden conservar este no-op.
+  Future<void> refreshTarget(String targetId) async {}
+
+  /// Envía o actualiza una reseña permitiendo operaciones remotas asíncronas.
+  Future<CampusReview> submitReviewAsync({
+    required String targetId,
+    required String targetType,
+    required String targetCategory,
+    required int rating,
+    String? comment,
+    Map<String, bool>? tags,
+    String authorAlias = 'Estudiante Sancarlista',
+    String? authorCarrera,
+    bool authorIsVerified = true,
+  }) async {
+    return submitReview(
+      targetId: targetId,
+      targetType: targetType,
+      targetCategory: targetCategory,
+      rating: rating,
+      comment: comment,
+      tags: tags,
+      authorAlias: authorAlias,
+      authorCarrera: authorCarrera,
+      authorIsVerified: authorIsVerified,
+    );
+  }
+
+  /// Alterna el estado "me gusta / útil" permitiendo persistencia remota asíncrona.
+  Future<void> toggleLikeReviewAsync(String targetId, String reviewId) async {
+    toggleLikeReview(targetId, reviewId);
+  }
+}
+
+/// Implementación en memoria de [CampusCommunityRepository] con datos de ejemplo
+/// opcionales para desarrollo, pruebas y demos offline.
+class InMemoryCampusCommunityRepository extends CampusCommunityRepository {
+  static final InMemoryCampusCommunityRepository _singleton =
+      InMemoryCampusCommunityRepository._internal();
+
+  static InMemoryCampusCommunityRepository get instance => _singleton;
+
+  factory InMemoryCampusCommunityRepository() => _singleton;
 
   final Map<String, RatingClassificationConfig> _classifications = {};
   final Map<String, CampusRatingAggregate> _aggregates = {};
   final Map<String, List<CampusReview>> _reviewsByTarget = {};
   final Set<String> _likedReviewIds = {};
 
-  CampusCommunityRepository._internal() {
+  InMemoryCampusCommunityRepository._internal() : super.base() {
     _initDefaults();
     _seedMockData();
   }
 
-  /// Constructor para tests o instancias aisladas
-  CampusCommunityRepository.isolated() {
+  /// Constructor para tests o instancias aisladas.
+  InMemoryCampusCommunityRepository.isolated({bool seedMockData = true})
+      : super.base() {
     _initDefaults();
-    _seedMockData();
+    if (seedMockData) {
+      _seedMockData();
+    }
   }
 
   void _initDefaults() {
@@ -31,12 +121,12 @@ class CampusCommunityRepository {
     registerClassification(RatingClassificationConfig.defaultGeneral());
   }
 
-  /// Registra o sobrescribe una configuración de clasificación personalizada para una categoría.
+  @override
   void registerClassification(RatingClassificationConfig config) {
     _classifications[config.category.toLowerCase()] = config;
   }
 
-  /// Obtiene la configuración de clasificación para una categoría (o general por defecto).
+  @override
   RatingClassificationConfig getClassification(String category) {
     final key = category.toLowerCase();
     if (_classifications.containsKey(key)) {
@@ -214,7 +304,6 @@ class CampusCommunityRepository {
     _recalculateAggregate('sanitario-s12', 'sanitarios');
   }
 
-  /// Recalcula el agregado a partir de las reseñas registradas
   void _recalculateAggregate(String targetId, String category) {
     final reviews = _reviewsByTarget[targetId] ?? const [];
     final classification = getClassification(category);
@@ -253,7 +342,7 @@ class CampusCommunityRepository {
     );
   }
 
-  /// Obtiene el agregado de calificaciones para un lugar o POI
+  @override
   CampusRatingAggregate getAggregate(String targetId, {String? category}) {
     if (!_aggregates.containsKey(targetId)) {
       _recalculateAggregate(targetId, category ?? 'general');
@@ -261,12 +350,12 @@ class CampusCommunityRepository {
     return _aggregates[targetId]!;
   }
 
-  /// Obtiene la lista de reseñas para un lugar o POI
+  @override
   List<CampusReview> getReviews(String targetId) {
     return List.unmodifiable(_reviewsByTarget[targetId] ?? const []);
   }
 
-  /// Envía o actualiza una reseña (simulación local)
+  @override
   CampusReview submitReview({
     required String targetId,
     required String targetType,
@@ -314,10 +403,10 @@ class CampusCommunityRepository {
     return newReview;
   }
 
-  /// Indica si el usuario actual marcó como útil una reseña en esta sesión.
+  @override
   bool isReviewLiked(String reviewId) => _likedReviewIds.contains(reviewId);
 
-  /// Incrementa o decrementa el contador de utilidad de una reseña
+  @override
   void toggleLikeReview(String targetId, String reviewId) {
     final list = _reviewsByTarget[targetId];
     if (list == null) return;
