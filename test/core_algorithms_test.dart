@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart' hide DistanceCalculator;
 import 'package:usac_campus_map/usac_campus_map.dart';
@@ -137,6 +140,99 @@ void main() {
       );
       expect(covRoute, isNotNull);
       expect(covRoute!.nodes.map((n) => n.id).toList(), equals(['n1', 'n4', 'n3']));
+    });
+  });
+
+  group('SpatialGridIndex and RouteEngine spatial equivalence tests', () {
+    test('indexes points and segments and handles corner queries accurately',
+        () {
+      final index = SpatialGridIndex<String>(cellSizeDegrees: 0.0005);
+      index.insertPoint(const LatLng(14.5860, -90.5520), 'p1');
+      index.insertPoint(const LatLng(14.5872, -90.5535), 'p2');
+      index.insertPoint(const LatLng(14.5900, -90.5450), 'p3');
+
+      expect(index.itemCount, equals(3));
+
+      final nearby = index.queryRadius(const LatLng(14.5861, -90.5521), 50.0);
+      expect(nearby, contains('p1'));
+      expect(nearby, isNot(contains('p3')));
+
+      final nearestFar = index.findNearest(
+        target: const LatLng(14.6200, -90.5200),
+        distanceOf: (id) {
+          final loc = switch (id) {
+            'p1' => const LatLng(14.5860, -90.5520),
+            'p2' => const LatLng(14.5872, -90.5535),
+            _ => const LatLng(14.5900, -90.5450),
+          };
+          return DistanceCalculator.haversineDistance(
+            const LatLng(14.6200, -90.5200),
+            loc,
+          );
+        },
+      );
+      expect(nearestFar, equals('p3'));
+
+      final segIndex = SpatialGridIndex<String>(cellSizeDegrees: 0.0005);
+      segIndex.insertSegment(
+        const LatLng(14.5850, -90.5540),
+        const LatLng(14.5880, -90.5500),
+        'diag',
+      );
+      final midHit =
+          segIndex.queryRadius(const LatLng(14.5865, -90.5520), 20.0);
+      expect(midHit, contains('diag'));
+    });
+
+    test('RouteEngine snapCoordinate matches linear scan on real campus graph',
+        () {
+      final repository = CampusDataRepository();
+      repository.loadFromJson(
+        boundaryJson: jsonDecode(
+          File('assets/geojson/usac_boundary.geojson').readAsStringSync(),
+        ) as Map<String, dynamic>,
+        buildingsJson: jsonDecode(
+          File('assets/geojson/usac_buildings.geojson').readAsStringSync(),
+        ) as Map<String, dynamic>,
+        graphJson: jsonDecode(
+          File('assets/graph/campus_graph.json').readAsStringSync(),
+        ) as Map<String, dynamic>,
+        poisJson: jsonDecode(
+          File('assets/pois/usac_pois_and_indoors.json').readAsStringSync(),
+        ) as Map<String, dynamic>,
+      );
+
+      final engine = RouteEngine(repository: repository);
+      final allSegments = repository.edges
+          .map((e) {
+            final s = repository.nodesById[e.source];
+            final t = repository.nodesById[e.target];
+            if (s == null || t == null) return null;
+            return PathSegment(start: s.location, end: t.location, edge: e);
+          })
+          .whereType<PathSegment>()
+          .toList();
+
+      final probePoints = [
+        const LatLng(14.5877, -90.5532),
+        const LatLng(14.5865, -90.5515),
+        const LatLng(14.5840, -90.5540),
+        const LatLng(14.5950, -90.5600),
+      ];
+
+      for (final p in probePoints) {
+        final spatialSnap = engine.snapCoordinate(p, maxRadiusMeters: 20.0);
+        final linearSnap = SnapToPath.snapPoint(
+          p,
+          allSegments,
+          maxRadiusMeters: 20.0,
+        );
+        expect(spatialSnap.isSnapped, equals(linearSnap.isSnapped));
+        expect(
+          spatialSnap.distanceMeters,
+          closeTo(linearSnap.distanceMeters, 1e-6),
+        );
+      }
     });
   });
 }

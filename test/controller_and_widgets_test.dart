@@ -271,12 +271,12 @@ void main() {
       );
 
       expect(find.text('Edificio T-3'), findsOneWidget);
-      expect(find.text('Cómo llegar / Trazar Ruta'), findsOneWidget);
+      expect(find.text('Cómo llegar'), findsOneWidget);
 
-      await tester.tap(find.text('Cómo llegar / Trazar Ruta'));
+      await tester.tap(find.text('Cómo llegar'));
       expect(chosenMode, equals(NavigationMode.pedestrian));
 
-      await tester.tap(find.byTooltip('Ruta Techada (Lluvia)'));
+      await tester.tap(find.byTooltip('Ruta techada'));
       expect(chosenMode, equals(NavigationMode.covered));
     });
 
@@ -321,10 +321,10 @@ void main() {
       await tester.pump();
 
       // Sheet header and category chips visible; clear button and mode selector hidden initially
-      expect(find.text('Explorar Campus'), findsOneWidget);
+      expect(find.text('Explorar'), findsOneWidget);
       expect(find.text('Facultades'), findsOneWidget);
       expect(find.text('Cafeterías'), findsOneWidget);
-      expect(find.byTooltip('Limpiar selección y filtros'), findsNothing);
+      expect(find.byTooltip('Limpiar'), findsNothing);
       expect(find.byTooltip('A pie'), findsNothing);
       expect(find.byTooltip('En vehículo'), findsNothing);
 
@@ -335,13 +335,13 @@ void main() {
       expect(find.text('Facultades'), findsNWidgets(2));
       expect(find.text('1'), findsOneWidget);
       expect(find.text('Edificio T-3'), findsOneWidget);
-      expect(find.byTooltip('Limpiar selección y filtros'), findsOneWidget);
+      expect(find.byTooltip('Limpiar'), findsOneWidget);
 
-      // Tap clear button -> restores Explorar Campus and hides clear button
-      await tester.tap(find.byTooltip('Limpiar selección y filtros'));
+      // Tap clear button -> restores Explorar and hides clear button
+      await tester.tap(find.byTooltip('Limpiar'));
       await tester.pump();
-      expect(find.text('Explorar Campus'), findsOneWidget);
-      expect(find.byTooltip('Limpiar selección y filtros'), findsNothing);
+      expect(find.text('Explorar'), findsOneWidget);
+      expect(find.byTooltip('Limpiar'), findsNothing);
 
       // Start route -> hides exploration sheet and shows ActiveRouteSummaryCard, TurnByTurnBanner, and mode selector
       final t3 = repository.buildingsById['t-3']!;
@@ -352,17 +352,21 @@ void main() {
       expect(find.byType(TurnByTurnBanner), findsOneWidget);
       expect(find.byType(ActiveRouteSummaryCard), findsOneWidget);
       expect(find.text('Finalizar'), findsOneWidget);
-      expect(find.text('Explorar Campus'), findsNothing);
+      expect(find.text('Explorar'), findsNothing);
       expect(find.byTooltip('A pie'), findsOneWidget);
       expect(
-        find.byTooltip('Ruta techada (sin tramos techados en este mapa)'),
+        find.byTooltip('Ruta techada no disponible'),
         findsOneWidget,
       );
       expect(find.byTooltip('Ruta accesible'), findsOneWidget);
       expect(find.byTooltip('En vehículo'), findsOneWidget);
+      expect(
+        controller.alternativeRoutes.any((r) => r.mode == NavigationMode.covered),
+        isFalse,
+      );
 
       await tester.tap(
-        find.byTooltip('Ruta techada (sin tramos techados en este mapa)'),
+        find.byTooltip('Ruta techada no disponible'),
       );
       await tester.pump();
       expect(controller.navigationMode, equals(NavigationMode.pedestrian));
@@ -371,26 +375,30 @@ void main() {
       await tester.pump();
       expect(controller.navigationMode, equals(NavigationMode.vehicle));
 
-      // Open layers & offline cache bottom sheet and verify 360px layout without overflow
-      await tester.tap(find.byTooltip('Capas del mapa y caché offline'));
+      // Open consolidated settings sheet and verify 360px layout without overflow
+      await tester.tap(find.byTooltip('Configuración'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Capas del mapa'), findsOneWidget);
+      expect(find.text('Capas'), findsOneWidget);
       expect(find.text('Híbrido'), findsOneWidget);
       expect(find.text('Satélite'), findsOneWidget);
       expect(find.text('Calles'), findsOneWidget);
       expect(find.text('Offline'), findsOneWidget);
-      expect(find.text('Mostrar polígonos de referencia'), findsOneWidget);
-      expect(find.text('Guardar campus en caché'), findsOneWidget);
-      expect(find.text('Limpiar caché'), findsOneWidget);
+      expect(find.text('Parqueos'), findsOneWidget);
+      expect(find.text('Brújula'), findsOneWidget);
+      expect(find.text('Polígonos'), findsNothing);
+      expect(find.text('Caché'), findsNothing);
+      expect(find.text('Guardar'), findsNothing);
+      expect(find.text('Limpiar'), findsNothing);
 
       await tester.tap(find.text('Satélite'));
       await tester.pump();
       expect(controller.mapLayer, equals(CampusMapLayerType.satellite));
 
-      await tester.tap(find.byType(Switch));
+      await tester.ensureVisible(find.byType(Switch).at(1));
+      await tester.tap(find.byType(Switch).at(1));
       await tester.pump();
-      expect(controller.showBuildingPolygons, isFalse);
+      expect(controller.followUserHeading, isTrue);
 
       controller.dispose();
     });
@@ -416,15 +424,113 @@ void main() {
       );
       await tester.pump();
 
+      // No floating attribution pill on the map; attribution lives inside Configuración
+      expect(find.byType(CampusAttributionChip), findsNothing);
+      await tester.tap(find.byTooltip('Configuración'));
+      await tester.pumpAndSettle();
       expect(find.textContaining('Esri'), findsOneWidget);
+      await tester.tap(find.byTooltip('Cerrar'));
+      await tester.pumpAndSettle();
 
-      await tester.tap(find.byTooltip('Buscar en el campus'));
+      // Interactive debounced search works without notifyListeners-in-build errors
+      await tester.tap(find.byTooltip('Buscar'));
       await tester.pump();
 
       await tester.enterText(find.byType(TextField), 'T-3');
       await tester.pump(const Duration(milliseconds: 200));
 
       expect(find.text('Edificio T-3'), findsWidgets);
+
+      controller.dispose();
+    });
+
+    testWidgets(
+        'UsacCampusMap supports dark theme and commercial extensibility hooks',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final controller = UsacCampusMapController(repository: repository);
+      final blockedFeatures = <String>[];
+
+      final darkTheme = UsacMapTheme.fromBrightness(Brightness.dark);
+      expect(darkTheme.isDark, isTrue);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: UsacCampusMap(
+              controller: controller,
+              theme: darkTheme,
+              onArViewTap: () {},
+              featureGate: (featureId) =>
+                  featureId != CampusMapFeatures.vehicleRouting &&
+                  featureId != CampusMapFeatures.arView,
+              onFeatureGateBlocked: blockedFeatures.add,
+              customMapLayers: const [
+                MarkerLayer(
+                  markers: [
+                    Marker(
+                      point: LatLng(14.5877, -90.5532),
+                      width: 24,
+                      height: 24,
+                      child: Icon(Icons.local_offer, key: Key('promo_pin')),
+                    ),
+                  ],
+                ),
+              ],
+              placeCardBuilder: (context, item, isSelected, onTap) {
+                return GestureDetector(
+                  onTap: onTap,
+                  child: Container(
+                    width: 140,
+                    padding: const EdgeInsets.all(8),
+                    color: darkTheme.surfaceMutedColor,
+                    child: Text('CUSTOM:${item.name}'),
+                  ),
+                );
+              },
+              detailSheetFooterBuilder: (context, building, poi) {
+                return const Text('FOOTER_PROMO_SLOT');
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Custom map layer and custom place card builder render properly
+      expect(find.byKey(const Key('promo_pin')), findsOneWidget);
+      expect(find.text('CUSTOM:Edificio T-3'), findsOneWidget);
+
+      // Blocked AR feature inside consolidated settings triggers callback without crashing
+      await tester.tap(find.byTooltip('Configuración'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Vista AR'));
+      await tester.tap(find.text('Vista AR'));
+      await tester.pumpAndSettle();
+      expect(blockedFeatures, contains(CampusMapFeatures.arView));
+
+      // Tapping custom place card opens PoiDetailSheet with custom footer
+      await tester.tap(find.text('CUSTOM:Edificio T-3'));
+      await tester.pumpAndSettle();
+      expect(find.text('FOOTER_PROMO_SLOT'), findsOneWidget);
+
+      // Close sheet and start route to test gated vehicle routing
+      await tester.tap(find.byTooltip('Cerrar'));
+      await tester.pumpAndSettle();
+
+      final t3 = repository.buildingsById['t-3']!;
+      final biblio = repository.buildingsById['biblio']!;
+      controller.startRouteBetweenBuildings(origin: t3, destination: biblio);
+      await tester.pump();
+
+      await tester.tap(find.byTooltip('En vehículo'));
+      await tester.pump();
+      expect(blockedFeatures, contains(CampusMapFeatures.vehicleRouting));
+      expect(controller.navigationMode, equals(NavigationMode.pedestrian));
 
       controller.dispose();
     });
@@ -544,6 +650,123 @@ void main() {
       expect(controller.navigationMode, equals(NavigationMode.covered));
 
       controller.dispose();
+    });
+
+    test('UsacMapTheme and UsacMapPalette implement value equality and hashCode',
+        () {
+      final a = UsacMapTheme.fromPalette(UsacMapPalette.zanateLight);
+      final b = UsacMapTheme.fromPalette(UsacMapPalette.zanateLight);
+      final c = UsacMapTheme.fromPalette(UsacMapPalette.zanateDark);
+
+      expect(a, equals(b));
+      expect(a.hashCode, equals(b.hashCode));
+      expect(a, isNot(equals(c)));
+      expect(UsacMapPalette.zanateDark, equals(UsacMapPalette.zanateDark));
+      expect(UsacMapPalette.zanateDark, isNot(equals(UsacMapPalette.zanateLight)));
+    });
+
+    testWidgets(
+        'UsacCampusMap adapts automatically to host ThemeData when theme is null',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final hostTheme = ThemeData.dark(useMaterial3: true);
+      final derived = UsacMapTheme.fromThemeData(hostTheme);
+      expect(derived.isDark, isTrue);
+      expect(derived.surfaceColor, equals(hostTheme.colorScheme.surface));
+
+      final controller = UsacCampusMapController(repository: repository);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: hostTheme,
+          home: Scaffold(
+            body: UsacCampusMap(controller: controller),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final exploreSheet = tester.widget<CampusExploreSheet>(
+        find.byType(CampusExploreSheet),
+      );
+      expect(exploreSheet.theme.isDark, isTrue);
+      expect(
+        exploreSheet.theme.surfaceColor,
+        equals(hostTheme.colorScheme.surface),
+      );
+
+      controller.dispose();
+    });
+
+    test(
+        'CampusMapLayerBuilder clusters nearby filtered pins at low zoom and expands at high zoom',
+        () {
+      final places = [
+        CampusPlaceItem(
+          id: 'p1',
+          name: 'Lugar 1',
+          code: 'L1',
+          category: 'faculty',
+          location: const LatLng(14.58770, -90.55320),
+          building: repository.buildingsById['t-3'],
+        ),
+        CampusPlaceItem(
+          id: 'p2',
+          name: 'Lugar 2',
+          code: 'L2',
+          category: 'faculty',
+          location: const LatLng(14.58775, -90.55325),
+          building: repository.buildingsById['biblio'],
+        ),
+      ];
+
+      LatLng? tappedCentroid;
+      final clusteredMarkers = CampusMapLayerBuilder.buildMarkers(
+        theme: const UsacMapTheme(),
+        userLocation: null,
+        userHeading: null,
+        selectedBuilding: null,
+        selectedPoi: null,
+        selectedFloor: 1,
+        currentRoute: null,
+        filteredPlaces: places,
+        showFilterPins: true,
+        mapZoom: 14.5,
+        onClusterTap: (c) => tappedCentroid = c,
+        onUserLocationTap: null,
+        onBuildingPinTap: (_) {},
+        onPoiPinTap: (_, __) {},
+      );
+
+      expect(clusteredMarkers.length, equals(1));
+      expect(clusteredMarkers.first.child, isA<Tooltip>());
+      final tooltip = clusteredMarkers.first.child as Tooltip;
+      expect(tooltip.message, equals('2 lugares'));
+      final gesture = tooltip.child as GestureDetector;
+      gesture.onTap?.call();
+      expect(tappedCentroid, isNotNull);
+
+      final expandedMarkers = CampusMapLayerBuilder.buildMarkers(
+        theme: const UsacMapTheme(),
+        userLocation: null,
+        userHeading: null,
+        selectedBuilding: null,
+        selectedPoi: null,
+        selectedFloor: 1,
+        currentRoute: null,
+        filteredPlaces: places,
+        showFilterPins: true,
+        mapZoom: 17.5,
+        onUserLocationTap: null,
+        onBuildingPinTap: (_) {},
+        onPoiPinTap: (_, __) {},
+      );
+
+      expect(expandedMarkers.length, equals(2));
+      expect(expandedMarkers.first.child, isA<CampusMapPin>());
     });
   });
 }

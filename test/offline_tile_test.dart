@@ -257,6 +257,26 @@ void main() {
       );
       expect(selfHosted.canPrecache(CampusMapLayerType.streets), isTrue);
     });
+
+    test('attributionFor respects useVector override for fallback raster mode',
+        () {
+      final sources = CampusTileSourcesConfig.developmentDefaults(
+        vectorConfig: CampusVectorTileConfig.openFreeMap(),
+      );
+
+      expect(
+        sources.attributionFor(CampusMapLayerType.streets, useVector: true),
+        contains('OpenFreeMap'),
+      );
+      expect(
+        sources.attributionFor(CampusMapLayerType.streets, useVector: false),
+        equals('© OpenStreetMap contributors'),
+      );
+      expect(
+        sources.attributionUrlFor(CampusMapLayerType.streets, useVector: false),
+        equals('https://www.openstreetmap.org/copyright'),
+      );
+    });
   });
 
   group('CampusDiskTileProvider persistent cache & offline resilience', () {

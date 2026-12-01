@@ -178,6 +178,33 @@ void main() {
       expect(repo.isReviewLiked(firstRev.id), isFalse);
       expect(repo.getReviews('t-3').first.likesCount, equals(initialLikes));
     });
+
+    test('isolated(seedMockData: false) starts completely empty', () {
+      final emptyRepo =
+          InMemoryCampusCommunityRepository.isolated(seedMockData: false);
+      expect(emptyRepo.getReviews('t-3'), isEmpty);
+      expect(emptyRepo.getAggregate('t-3').totalReviews, equals(0));
+    });
+
+    test('supports custom CampusCommunityRepository backend subclasses',
+        () async {
+      final customRepo = _FakeRemoteCommunityRepository();
+      expect(customRepo.getReviews('t-3'), isEmpty);
+
+      await customRepo.refreshTarget('t-3');
+      expect(customRepo.refreshCalls, equals(1));
+      expect(customRepo.getReviews('t-3'), hasLength(1));
+
+      final created = await customRepo.submitReviewAsync(
+        targetId: 't-3',
+        targetType: 'building',
+        targetCategory: 'faculty',
+        rating: 5,
+        comment: 'Desde backend remoto',
+      );
+      expect(created.comment, equals('Desde backend remoto'));
+      expect(customRepo.getAggregate('t-3').totalReviews, equals(2));
+    });
   });
 
   group('Presentation Widgets (Reviews & PoiDetailSheet)', () {
@@ -199,8 +226,8 @@ void main() {
 
       expect(find.text('✨'), findsOneWidget);
       expect(find.text('Excelente'), findsOneWidget);
-      expect(find.text('💧 Agua corriente (5)'), findsOneWidget);
-      expect(find.text('🧻 Papel higiénico (4)'), findsOneWidget);
+      expect(find.text('💧 Agua corriente · 5'), findsOneWidget);
+      expect(find.text('🧻 Papel higiénico · 4'), findsOneWidget);
     });
 
     testWidgets('PoiDetailSheet displays tabs and allows switching to reviews',
@@ -231,7 +258,7 @@ void main() {
       await tester.tap(find.textContaining('Reseñas'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Calificar Edificio T-3'), findsOneWidget);
+      expect(find.text('Calificar'), findsOneWidget);
       expect(find.text('IngSistemas2025'), findsOneWidget);
     });
 
@@ -258,4 +285,94 @@ void main() {
       expect(find.text('Excelente'), findsOneWidget);
     });
   });
+}
+
+class _FakeRemoteCommunityRepository extends CampusCommunityRepository {
+  final InMemoryCampusCommunityRepository _delegate =
+      InMemoryCampusCommunityRepository.isolated(seedMockData: false);
+  final Map<String, List<CampusReview>> _syncedRemote = {};
+  int refreshCalls = 0;
+
+  _FakeRemoteCommunityRepository() : super.base();
+
+  @override
+  Future<void> refreshTarget(String targetId) async {
+    refreshCalls++;
+    _syncedRemote.putIfAbsent(
+      targetId,
+      () => [
+        CampusReview(
+          id: 'remote_1',
+          targetId: targetId,
+          targetType: 'building',
+          targetCategory: 'faculty',
+          userId: 'remote_user_1',
+          authorAlias: 'RemotoUSAC',
+          rating: 4,
+          comment: 'Sincronizada',
+          createdAt: DateTime(2026, 11, 30),
+        ),
+      ],
+    );
+  }
+
+  @override
+  CampusRatingAggregate getAggregate(String targetId, {String? category}) {
+    final all = getReviews(targetId);
+    if (all.isEmpty) {
+      return _delegate.getAggregate(targetId, category: category);
+    }
+    final avg =
+        all.fold<int>(0, (acc, r) => acc + r.rating) / all.length;
+    return CampusRatingAggregate(
+      targetId: targetId,
+      averageRating: avg,
+      totalReviews: all.length,
+    );
+  }
+
+  @override
+  RatingClassificationConfig getClassification(String category) =>
+      _delegate.getClassification(category);
+
+  @override
+  List<CampusReview> getReviews(String targetId) => [
+        ..._delegate.getReviews(targetId),
+        ...(_syncedRemote[targetId] ?? const []),
+      ];
+
+  @override
+  bool isReviewLiked(String reviewId) => _delegate.isReviewLiked(reviewId);
+
+  @override
+  void registerClassification(RatingClassificationConfig config) =>
+      _delegate.registerClassification(config);
+
+  @override
+  CampusReview submitReview({
+    required String targetId,
+    required String targetType,
+    required String targetCategory,
+    required int rating,
+    String? comment,
+    Map<String, bool>? tags,
+    String authorAlias = 'Estudiante Sancarlista',
+    String? authorCarrera,
+    bool authorIsVerified = true,
+  }) =>
+      _delegate.submitReview(
+        targetId: targetId,
+        targetType: targetType,
+        targetCategory: targetCategory,
+        rating: rating,
+        comment: comment,
+        tags: tags,
+        authorAlias: authorAlias,
+        authorCarrera: authorCarrera,
+        authorIsVerified: authorIsVerified,
+      );
+
+  @override
+  void toggleLikeReview(String targetId, String reviewId) =>
+      _delegate.toggleLikeReview(targetId, reviewId);
 }
