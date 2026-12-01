@@ -5,7 +5,7 @@ repository: https://github.com/Trebol4Devop/usac_campus_map
 issue_tracker: https://github.com/Trebol4Devop/usac_campus_map/issues
 
 environment:
-  sdk: '>=3.0.0 <4.0.0'
+  sdk: '>=3.2.5 <4.0.0'
   flutter: ">=3.10.0"
 
 dependencies:
@@ -16,6 +16,12 @@ dependencies:
   geolocator: ^12.0.0
   path_provider: ^2.1.6
   http: ^1.6.0
+  vector_map_tiles: ^8.0.0
+  vector_tile_renderer: ^5.2.0
+  vector_map_tiles_pmtiles: 1.5.0
+  flutter_compass: ^0.8.1
+  crypto: ^3.0.3
+  phosphoricons_flutter: ^1.1.1
 
 dev_dependencies:
   flutter_test:
