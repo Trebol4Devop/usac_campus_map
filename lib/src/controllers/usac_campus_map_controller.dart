@@ -4,10 +4,13 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../engine/campus_community_repository.dart';
 import '../engine/campus_data_repository.dart';
+import '../engine/campus_incident_repository.dart';
+import '../engine/campus_ota_service.dart';
 import '../engine/realtime_navigation_engine.dart';
 import '../engine/route_engine.dart';
 import '../engine/search_engine.dart';
 import '../models/campus_building.dart';
+import '../models/campus_incident.dart';
 import '../models/campus_poi.dart';
 import '../models/campus_route.dart';
 import '../models/campus_tile_config.dart';
@@ -29,6 +32,7 @@ class UsacCampusMapController extends ChangeNotifier {
   bool _isLoading = false;
   bool _isLoaded = false;
   CampusRoute? _currentRoute;
+  List<CampusRoute> _alternativeRoutes = const [];
   CampusBuilding? _selectedBuilding;
   CampusBuilding? _currentOriginBuilding;
   LatLng? _currentOriginLocation;
@@ -45,6 +49,8 @@ class UsacCampusMapController extends ChangeNotifier {
   bool _followUserHeading = false;
   CampusCommunityRepository _communityRepository =
       CampusCommunityRepository.instance;
+  CampusIncidentRepository _incidentRepository =
+      InMemoryCampusIncidentRepository.isolated();
 
   CampusMapLayerType _mapLayer = CampusMapLayerType.hybrid;
   CampusTileSourcesConfig _tileSources;
@@ -63,6 +69,7 @@ class UsacCampusMapController extends ChangeNotifier {
     MapController? mapController,
     this.onVoicePrompt,
     CampusCommunityRepository? communityRepository,
+    CampusIncidentRepository? incidentRepository,
     CampusTileSourcesConfig? tileSources,
     CampusDiskTileProvider Function(CampusMapLayerType)?
         diskTileProviderBuilder,
@@ -70,6 +77,8 @@ class UsacCampusMapController extends ChangeNotifier {
         mapController = mapController ?? MapController(),
         _communityRepository =
             communityRepository ?? CampusCommunityRepository.instance,
+        _incidentRepository =
+            incidentRepository ?? InMemoryCampusIncidentRepository.isolated(),
         _tileSources = tileSources ?? CampusTileSourcesConfig.defaultDevSources,
         _diskTileProviderBuilder = diskTileProviderBuilder {
     _routeEngine = RouteEngine(repository: this.repository);
@@ -79,6 +88,7 @@ class UsacCampusMapController extends ChangeNotifier {
   bool get isLoading => _isLoading;
   bool get isLoaded => _isLoaded;
   CampusRoute? get currentRoute => _currentRoute;
+  List<CampusRoute> get alternativeRoutes => _alternativeRoutes;
   CampusBuilding? get selectedBuilding => _selectedBuilding;
   CampusPoi? get selectedPoi => _selectedPoi;
   int get selectedFloor => _selectedFloor;
@@ -97,6 +107,9 @@ class UsacCampusMapController extends ChangeNotifier {
   List<LatLng> get boundary => repository.boundary;
   bool get followUserHeading => _followUserHeading;
   CampusCommunityRepository get communityRepository => _communityRepository;
+  CampusIncidentRepository get incidentRepository => _incidentRepository;
+  List<CampusIncident> get activeIncidents =>
+      _incidentRepository.getActiveIncidents();
   CampusMapLayerType get mapLayer => _mapLayer;
   CampusTileSourcesConfig get tileSources => _tileSources;
   bool get hasCoveredPaths => repository.hasCoveredPaths;
@@ -128,11 +141,10 @@ class UsacCampusMapController extends ChangeNotifier {
   }
 
   CampusDiskTileProvider diskTileProviderForLayer(CampusMapLayerType type) {
-    final builder = _diskTileProviderBuilder;
     return _diskTileProviders.putIfAbsent(
       type,
-      () => builder != null
-          ? builder(type)
+      () => _diskTileProviderBuilder != null
+          ? _diskTileProviderBuilder(type)
           : CampusDiskTileProvider(
               layer: type,
               tileConfig: _tileSources.configFor(type),
@@ -239,6 +251,47 @@ class UsacCampusMapController extends ChangeNotifier {
     notifyListeners();
   }
 
+  set incidentRepository(CampusIncidentRepository repo) {
+    _incidentRepository = repo;
+    notifyListeners();
+  }
+
+  Future<CampusIncident> reportIncident({
+    required CampusIncidentType type,
+    required LatLng location,
+    String? title,
+    String? description,
+    double? radiusMeters,
+    Duration? duration,
+    String reportedBy = 'Estudiante USAC',
+  }) async {
+    final created = await _incidentRepository.reportIncidentAsync(
+      type: type,
+      location: location,
+      title: title,
+      description: description,
+      radiusMeters: radiusMeters,
+      duration: duration,
+      reportedBy: reportedBy,
+    );
+    if (_currentRoute != null && type.routingPenaltyMultiplier > 1.0) {
+      setNavigationMode(_navigationMode);
+    } else {
+      notifyListeners();
+    }
+    return created;
+  }
+
+  Future<void> confirmIncident(String incidentId) async {
+    await _incidentRepository.confirmIncidentAsync(incidentId);
+    notifyListeners();
+  }
+
+  Future<void> refreshIncidents() async {
+    await _incidentRepository.refreshIncidents();
+    notifyListeners();
+  }
+
   void setFollowUserHeading(bool follow) {
     if (_followUserHeading != follow) {
       _followUserHeading = follow;
@@ -246,18 +299,58 @@ class UsacCampusMapController extends ChangeNotifier {
     }
   }
 
-  Future<void> loadData({AssetBundle? bundle}) async {
+  Future<void> loadData({
+    AssetBundle? bundle,
+    CampusOtaService? otaService,
+  }) async {
     _isLoading = true;
     notifyListeners();
 
     try {
-      await repository.loadFromAssets(bundle: bundle);
+      var loadedFromOta = false;
+      if (otaService != null) {
+        loadedFromOta = await otaService.loadCachedDatasetInto(repository);
+      }
+      if (!loadedFromOta) {
+        await repository.loadFromAssets(bundle: bundle);
+      }
       _routeEngine = RouteEngine(repository: repository);
       _searchEngine = SearchEngine(repository: repository);
       _isLoaded = true;
     } finally {
       _isLoading = false;
       notifyListeners();
+    }
+  }
+
+  /// Sincroniza el dataset del campus desde un manifiesto OTA remoto y
+  /// reconstruye los motores de ruteo y búsqueda en caliente si hubo cambios.
+  Future<CampusOtaUpdateResult> syncCampusDataOta({
+    required Uri manifestUri,
+    CampusOtaService? otaService,
+    Map<String, String> headers = const {},
+  }) async {
+    final service = otaService ?? CampusOtaService();
+    final ownsService = otaService == null;
+    try {
+      final result = await service.checkAndDownloadUpdate(
+        manifestUri: manifestUri,
+        headers: headers,
+      );
+      if (result.updated) {
+        final loaded = await service.loadCachedDatasetInto(repository);
+        if (loaded) {
+          _routeEngine = RouteEngine(repository: repository);
+          _searchEngine = SearchEngine(repository: repository);
+          _isLoaded = true;
+          notifyListeners();
+        }
+      }
+      return result;
+    } finally {
+      if (ownsService) {
+        service.dispose();
+      }
     }
   }
 
@@ -271,12 +364,22 @@ class UsacCampusMapController extends ChangeNotifier {
     _currentOriginLocation = origin;
     _currentOriginBuilding = null;
     _currentDestinationId = destinationId;
+    final incidents = activeIncidents;
     final route = _routeEngine.findRoute(
       origin: origin,
       destinationId: destinationId,
       mode: effectiveMode,
+      activeIncidents: incidents,
     );
     _currentRoute = route;
+    _alternativeRoutes = route != null
+        ? _buildAlternativeRoutes(
+            primaryRoute: route,
+            origin: origin,
+            destinationId: destinationId,
+            incidents: incidents,
+          )
+        : const [];
     if (route != null) {
       startRealtimeNavigation(route);
     } else {
@@ -293,16 +396,27 @@ class UsacCampusMapController extends ChangeNotifier {
   }) {
     _navigationMode = mode;
     _currentOriginBuilding = origin;
-    _currentOriginLocation = origin.entrances.isNotEmpty
+    final originLoc = origin.entrances.isNotEmpty
         ? origin.entrances.first.location
         : origin.center;
+    _currentOriginLocation = originLoc;
     _currentDestinationId = destination.id;
+    final incidents = activeIncidents;
     final route = _routeEngine.findRouteBetweenBuildings(
       originBuildingId: origin.id,
       destinationBuildingId: destination.id,
       mode: mode,
+      activeIncidents: incidents,
     );
     _currentRoute = route;
+    _alternativeRoutes = route != null
+        ? _buildAlternativeRoutes(
+            primaryRoute: route,
+            origin: route.points.isNotEmpty ? route.points.first : originLoc,
+            destinationId: destination.id,
+            incidents: incidents,
+          )
+        : const [];
     _selectedBuilding = destination;
     if (route != null) {
       startRealtimeNavigation(route);
@@ -311,6 +425,48 @@ class UsacCampusMapController extends ChangeNotifier {
     }
     notifyListeners();
     return route;
+  }
+
+  List<CampusRoute> _buildAlternativeRoutes({
+    required CampusRoute primaryRoute,
+    required LatLng origin,
+    required String destinationId,
+    required List<CampusIncident> incidents,
+  }) {
+    final modes = <NavigationMode>[
+      NavigationMode.pedestrian,
+      NavigationMode.accessible,
+      if (hasCoveredPaths || primaryRoute.mode == NavigationMode.covered)
+        NavigationMode.covered,
+      if (primaryRoute.mode == NavigationMode.vehicle) NavigationMode.vehicle,
+    ];
+    final alternatives = _routeEngine.findAlternativeRoutes(
+      origin: origin,
+      destinationId: destinationId,
+      modes: modes,
+      activeIncidents: incidents,
+    );
+    final aligned = <CampusRoute>[];
+    var replacedPrimary = false;
+    for (final alt in alternatives) {
+      if (alt.mode == primaryRoute.mode && !replacedPrimary) {
+        aligned.add(primaryRoute);
+        replacedPrimary = true;
+      } else {
+        aligned.add(alt);
+      }
+    }
+    if (!replacedPrimary) {
+      aligned.insert(0, primaryRoute);
+    }
+    return aligned;
+  }
+
+  void selectAlternativeRoute(CampusRoute route) {
+    _navigationMode = route.mode;
+    _currentRoute = route;
+    startRealtimeNavigation(route);
+    notifyListeners();
   }
 
   void startRealtimeNavigation(
@@ -332,6 +488,7 @@ class UsacCampusMapController extends ChangeNotifier {
             origin: currentLocation,
             destinationId: _currentDestinationId!,
             mode: _navigationMode,
+            activeIncidents: activeIncidents,
           );
           if (newRoute != null) {
             _currentRoute = newRoute;
@@ -440,9 +597,20 @@ class UsacCampusMapController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void updateUserHeading(double heading) {
+    _userHeading = heading;
+    if (_followUserHeading) {
+      try {
+        mapController.rotate(-heading);
+      } catch (_) {}
+    }
+    notifyListeners();
+  }
+
   void clearRoute() {
     stopRealtimeNavigation();
     _currentRoute = null;
+    _alternativeRoutes = const [];
     _currentOriginBuilding = null;
     _currentOriginLocation = null;
     _currentDestinationId = null;
