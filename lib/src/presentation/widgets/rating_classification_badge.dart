@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import '../../models/rating_classification.dart';
+import '../themes/usac_map_theme.dart';
 
-/// Badge visual para mostrar la clasificación y etiquetas de evaluación
-/// personalizadas según la categoría del lugar (sanitarios, aulas, cafeterías, etc.).
+/// Badge visual limpio sin contenedores de color para mostrar la clasificación
+/// y etiquetas de evaluación según la categoría del lugar.
 class RatingClassificationBadge extends StatelessWidget {
   final double averageRating;
   final RatingClassificationConfig config;
   final bool showDescription;
   final bool compact;
   final Map<String, int>? tagsSummary;
+  final UsacMapTheme? theme;
 
   const RatingClassificationBadge({
     super.key,
@@ -17,6 +19,7 @@ class RatingClassificationBadge extends StatelessWidget {
     this.showDescription = true,
     this.compact = false,
     this.tagsSummary,
+    this.theme,
   });
 
   @override
@@ -25,53 +28,37 @@ class RatingClassificationBadge extends StatelessWidget {
     if (tier == null) return const SizedBox.shrink();
 
     if (compact) {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 4.0),
-        decoration: BoxDecoration(
-          color: tier.color.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(8.0),
-          border: Border.all(color: tier.color.withValues(alpha: 0.5)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(tier.emoji, style: const TextStyle(fontSize: 14.0)),
-            const SizedBox(width: 4.0),
-            Text(
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(tier.emoji, style: const TextStyle(fontSize: 13.0)),
+          const SizedBox(width: 4.0),
+          Flexible(
+            child: Text(
               tier.label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: tier.color,
                 fontWeight: FontWeight.bold,
-                fontSize: 11.0,
+                fontSize: 11.5,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       );
     }
 
-    return Container(
-      padding: const EdgeInsets.all(12.0),
-      decoration: BoxDecoration(
-        color: tier.color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(14.0),
-        border: Border.all(color: tier.color.withValues(alpha: 0.35)),
-      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(8.0),
-                decoration: BoxDecoration(
-                  color: tier.color.withValues(alpha: 0.18),
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  tier.emoji,
-                  style: const TextStyle(fontSize: 22.0),
-                ),
+              Text(
+                tier.emoji,
+                style: const TextStyle(fontSize: 22.0),
               ),
               const SizedBox(width: 10.0),
               Expanded(
@@ -90,25 +77,15 @@ class RatingClassificationBadge extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 6.0),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6.0,
-                            vertical: 1.5,
-                          ),
-                          decoration: BoxDecoration(
+                        const SizedBox(width: 8.0),
+                        Text(
+                          averageRating > 0
+                              ? averageRating.toStringAsFixed(1)
+                              : 'S/C',
+                          style: TextStyle(
                             color: tier.color,
-                            borderRadius: BorderRadius.circular(10.0),
-                          ),
-                          child: Text(
-                            averageRating > 0
-                                ? averageRating.toStringAsFixed(1)
-                                : 'S/C',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 11.0,
-                              fontWeight: FontWeight.bold,
-                            ),
+                            fontSize: 13.0,
+                            fontWeight: FontWeight.w800,
                           ),
                         ),
                       ],
@@ -119,7 +96,8 @@ class RatingClassificationBadge extends StatelessWidget {
                         tier.description,
                         style: TextStyle(
                           fontSize: 12.0,
-                          color: Colors.grey.shade700,
+                          color:
+                              theme?.textSecondaryColor ?? Colors.grey.shade700,
                         ),
                       ),
                     ],
@@ -129,37 +107,26 @@ class RatingClassificationBadge extends StatelessWidget {
             ],
           ),
           if (tagsSummary != null && tagsSummary!.isNotEmpty) ...[
-            const SizedBox(height: 10.0),
+            const SizedBox(height: 8.0),
             Wrap(
-              spacing: 6.0,
+              spacing: 10.0,
               runSpacing: 4.0,
               children: tagsSummary!.entries
                   .where((e) => e.value > 0)
                   .map((e) {
                 final label = config.getTagLabel(e.key);
-                return _tagChip('$label (${e.value})', tier.color);
+                return Text(
+                  '$label · ${e.value}',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
+                    color: tier.color,
+                  ),
+                );
               }).toList(),
             ),
           ],
         ],
-      ),
-    );
-  }
-
-  Widget _tagChip(String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7.0, vertical: 3.0),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(6.0),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: 11.0,
-          fontWeight: FontWeight.w600,
-          color: color,
-        ),
       ),
     );
   }

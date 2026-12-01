@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../themes/campus_ui_icons.dart';
 import '../themes/usac_map_theme.dart';
 
 /// Definición de una categoría de exploración en el campus.
@@ -25,31 +27,31 @@ const List<CampusCategoryItem> kDefaultCampusCategories = [
   CampusCategoryItem(
     id: 'faculties',
     label: 'Facultades',
-    icon: Icons.school_rounded,
+    icon: CampusUiIcons.school,
     matchedCategories: {'faculty'},
   ),
   CampusCategoryItem(
     id: 'cafeterias',
     label: 'Cafeterías',
-    icon: Icons.local_cafe_rounded,
+    icon: CampusUiIcons.cafes,
     matchedCategories: {'cafeterias'},
   ),
   CampusCategoryItem(
     id: 'libraries',
     label: 'Bibliotecas',
-    icon: Icons.local_library_rounded,
+    icon: CampusUiIcons.libraries,
     matchedCategories: {'library', 'bibliotecas'},
   ),
   CampusCategoryItem(
     id: 'parking',
     label: 'Parqueos',
-    icon: Icons.local_parking_rounded,
+    icon: CampusUiIcons.parking,
     matchedCategories: {'parking'},
   ),
   CampusCategoryItem(
     id: 'services',
     label: 'Servicios',
-    icon: Icons.grid_view_rounded,
+    icon: CampusUiIcons.allCategories,
     matchedCategories: {
       'service',
       'sanitarios',
@@ -85,17 +87,15 @@ class CampusCategoryBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.surfaceColor,
         border: Border(
-          top: BorderSide(
-            color: theme.textPrimaryColor.withValues(alpha: 0.06),
-          ),
+          top: BorderSide(color: theme.borderColor),
         ),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 10.0),
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: SizedBox(
-        height: 44.0,
+        height: 40.0,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          padding: const EdgeInsets.symmetric(horizontal: 14.0),
           itemCount: categories.length,
           separatorBuilder: (_, __) => const SizedBox(width: 8.0),
           itemBuilder: (context, index) {
@@ -130,25 +130,28 @@ class _CategoryChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bgColor = isActive ? theme.chipActiveColor : theme.chipInactiveColor;
-    final fgColor = isActive ? Colors.white : theme.textPrimaryColor;
+    final fgColor =
+        isActive ? theme.onChipActiveColor : theme.textPrimaryColor;
+    final radius = theme.controlBorderRadius;
 
     return Material(
-      color: Colors.transparent,
+      color: bgColor,
+      borderRadius: BorderRadius.circular(radius),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(22.0),
+        borderRadius: BorderRadius.circular(radius),
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          constraints: const BoxConstraints(minHeight: 44.0),
-          padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+          duration: const Duration(milliseconds: 160),
+          constraints: const BoxConstraints(minHeight: 38.0),
+          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
           decoration: BoxDecoration(
             color: bgColor,
-            borderRadius: BorderRadius.circular(22.0),
+            borderRadius: BorderRadius.circular(radius),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(item.icon, size: 17.0, color: fgColor),
+              Icon(item.icon, size: 16.0, color: fgColor),
               const SizedBox(width: 6.0),
               Text(
                 item.label,
