@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'campus_vector_tile_config.dart';
+
 /// Capas de mapa disponibles en el visor del campus USAC.
 enum CampusMapLayerType {
   hybrid,
@@ -190,6 +192,7 @@ class CampusTileSourcesConfig {
   final CampusTileLayerConfig? hybrid;
   final CampusTileLayerConfig? satellite;
   final CampusTileLayerConfig? streets;
+  final CampusVectorTileConfig? vectorConfig;
   final String offlineAttribution;
   final String? offlineAttributionUrl;
   final String? _userAgentOverride;
@@ -198,6 +201,7 @@ class CampusTileSourcesConfig {
     this.hybrid,
     this.satellite,
     this.streets,
+    this.vectorConfig,
     this.offlineAttribution =
         'Cartografía Campus USAC © OpenStreetMap contributors',
     this.offlineAttributionUrl = _defaultOsmUrl,
@@ -210,6 +214,7 @@ class CampusTileSourcesConfig {
   /// proveedor autorizado como MapTiler, Mapbox, Stadia Maps o `selfHosted`.
   const CampusTileSourcesConfig.developmentDefaults({
     String? userAgentPackageName,
+    this.vectorConfig,
   })  : hybrid = _devHybrid,
         satellite = _devSatellite,
         streets = _devStreets,
@@ -387,23 +392,34 @@ class CampusTileSourcesConfig {
       CampusMapLayerType.offline => null,
     };
     if (base == null) return null;
-    final uaOverride = _userAgentOverride;
-    if (uaOverride != null && uaOverride.isNotEmpty) {
-      return base.copyWith(userAgentPackageName: uaOverride);
+    if (_userAgentOverride != null && _userAgentOverride.isNotEmpty) {
+      return base.copyWith(userAgentPackageName: _userAgentOverride);
     }
     return base;
   }
 
-  String attributionFor(CampusMapLayerType layer) {
+  String attributionFor(CampusMapLayerType layer, {bool? useVector}) {
     if (layer == CampusMapLayerType.offline) {
       return offlineAttribution;
+    }
+    final effectiveVector = useVector ?? (vectorConfig != null);
+    if (layer == CampusMapLayerType.streets &&
+        effectiveVector &&
+        vectorConfig != null) {
+      return vectorConfig!.attribution;
     }
     return configFor(layer)?.attribution ?? offlineAttribution;
   }
 
-  String? attributionUrlFor(CampusMapLayerType layer) {
+  String? attributionUrlFor(CampusMapLayerType layer, {bool? useVector}) {
     if (layer == CampusMapLayerType.offline) {
       return offlineAttributionUrl;
+    }
+    final effectiveVector = useVector ?? (vectorConfig != null);
+    if (layer == CampusMapLayerType.streets &&
+        effectiveVector &&
+        vectorConfig != null) {
+      return vectorConfig!.attributionUrl;
     }
     return configFor(layer)?.attributionUrl ?? offlineAttributionUrl;
   }
@@ -420,6 +436,7 @@ class CampusTileSourcesConfig {
         other.hybrid == hybrid &&
         other.satellite == satellite &&
         other.streets == streets &&
+        other.vectorConfig == vectorConfig &&
         other.offlineAttribution == offlineAttribution &&
         other.offlineAttributionUrl == offlineAttributionUrl &&
         other._userAgentOverride == _userAgentOverride;
@@ -430,6 +447,7 @@ class CampusTileSourcesConfig {
         hybrid,
         satellite,
         streets,
+        vectorConfig,
         offlineAttribution,
         offlineAttributionUrl,
         _userAgentOverride,
