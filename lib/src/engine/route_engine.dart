@@ -1,8 +1,10 @@
 import 'package:latlong2/latlong.dart' hide DistanceCalculator;
 import '../core/algorithms/a_star.dart';
 import '../core/algorithms/snap_to_path.dart';
+import '../core/algorithms/spatial_grid_index.dart';
 import '../core/utils/distance_calculator.dart';
 import '../models/campus_building.dart';
+import '../models/campus_incident.dart';
 import '../models/campus_node.dart';
 import '../models/campus_route.dart';
 import '../models/navigation_mode.dart';
@@ -11,33 +13,103 @@ import 'campus_data_repository.dart';
 class RouteEngine {
   final CampusDataRepository repository;
   late final List<PathSegment> _pathSegments;
+  late final SpatialGridIndex<PathSegment> _segmentIndex;
+  late final SpatialGridIndex<CampusNode> _allNodesIndex;
+  late final SpatialGridIndex<CampusNode> _roadwayNodesIndex;
+  late final SpatialGridIndex<CampusBuilding> _buildingsIndex;
 
   RouteEngine({required this.repository}) {
-    _initPathSegments();
+    _initPathSegmentsAndIndices();
   }
 
-  void _initPathSegments() {
+  void _initPathSegmentsAndIndices() {
     final segments = <PathSegment>[];
+    final segIndex = SpatialGridIndex<PathSegment>();
+    final allNodesIdx = SpatialGridIndex<CampusNode>();
+    final roadwayNodesIdx = SpatialGridIndex<CampusNode>();
+    final buildingsIdx = SpatialGridIndex<CampusBuilding>();
+
     for (final edge in repository.edges) {
       final startNode = repository.nodesById[edge.source];
       final endNode = repository.nodesById[edge.target];
       if (startNode != null && endNode != null) {
-        segments.add(
-          PathSegment(
-            start: startNode.location,
-            end: endNode.location,
-            edge: edge,
-          ),
+        final seg = PathSegment(
+          start: startNode.location,
+          end: endNode.location,
+          edge: edge,
         );
+        segments.add(seg);
+        segIndex.insertSegment(seg.start, seg.end, seg);
       }
     }
+
+    for (final node in repository.nodes) {
+      allNodesIdx.insertPoint(node.location, node);
+      final edges = repository.adjacencyList[node.id] ?? const [];
+      if (edges.any((e) => e.type == 'roadway')) {
+        roadwayNodesIdx.insertPoint(node.location, node);
+      }
+    }
+
+    for (final b in repository.buildings) {
+      buildingsIdx.insertPoint(b.center, b);
+    }
+
     _pathSegments = segments;
+    _segmentIndex = segIndex;
+    _allNodesIndex = allNodesIdx;
+    _roadwayNodesIndex = roadwayNodesIdx;
+    _buildingsIndex = buildingsIdx;
+  }
+
+  String? _nearestLandmarkName(LatLng point) {
+    final candidates = _buildingsIndex.queryRadius(point, 45.0);
+    if (candidates.isEmpty) return null;
+
+    CampusBuilding? nearest;
+    var bestDist = double.infinity;
+    for (final b in candidates) {
+      final d = DistanceCalculator.haversineDistance(point, b.center);
+      if (d <= 45.0 && d < bestDist) {
+        bestDist = d;
+        nearest = b;
+      }
+    }
+    return nearest?.name;
   }
 
   SnapResult snapCoordinate(
     LatLng point, {
     double maxRadiusMeters = SnapToPath.defaultMaxRadiusMeters,
   }) {
+    if (_pathSegments.isEmpty) {
+      return SnapToPath.snapPoint(
+        point,
+        const [],
+        maxRadiusMeters: maxRadiusMeters,
+      );
+    }
+
+    if (!maxRadiusMeters.isFinite) {
+      return SnapToPath.snapPoint(
+        point,
+        _pathSegments,
+        maxRadiusMeters: maxRadiusMeters,
+      );
+    }
+
+    final candidates = _segmentIndex.queryRadius(point, maxRadiusMeters);
+    if (candidates.isNotEmpty) {
+      final result = SnapToPath.snapPoint(
+        point,
+        candidates,
+        maxRadiusMeters: maxRadiusMeters,
+      );
+      if (result.isSnapped) {
+        return result;
+      }
+    }
+
     return SnapToPath.snapPoint(
       point,
       _pathSegments,
@@ -49,6 +121,7 @@ class RouteEngine {
     required LatLng origin,
     required String destinationId,
     NavigationMode mode = NavigationMode.pedestrian,
+    List<CampusIncident> activeIncidents = const [],
   }) {
     if (!repository.isLoaded || repository.nodes.isEmpty) {
       return null;
@@ -81,6 +154,8 @@ class RouteEngine {
       startNodeId: startNode.id,
       targetNodeIds: targetNodeIds,
       mode: mode,
+      activeIncidents: activeIncidents,
+      landmarkResolver: _nearestLandmarkName,
     );
 
     if (route == null) {
@@ -104,10 +179,48 @@ class RouteEngine {
     );
   }
 
+  /// Calcula rutas alternativas comparables entre [modes] (por defecto
+  /// peatonal, accesible y techada), eliminando trazados duplicados y
+  /// ordenando por tiempo estimado.
+  List<CampusRoute> findAlternativeRoutes({
+    required LatLng origin,
+    required String destinationId,
+    List<NavigationMode> modes = const [
+      NavigationMode.pedestrian,
+      NavigationMode.accessible,
+      NavigationMode.covered,
+    ],
+    List<CampusIncident> activeIncidents = const [],
+  }) {
+    final results = <CampusRoute>[];
+    final seenSignatures = <String>{};
+
+    for (final mode in modes) {
+      final route = findRoute(
+        origin: origin,
+        destinationId: destinationId,
+        mode: mode,
+        activeIncidents: activeIncidents,
+      );
+      if (route == null) continue;
+      final signature =
+          '${mode.name}:${route.nodes.map((n) => n.id).join(',')}';
+      if (seenSignatures.add(signature)) {
+        results.add(route);
+      }
+    }
+
+    results.sort(
+      (a, b) => a.estimatedTimeMinutes.compareTo(b.estimatedTimeMinutes),
+    );
+    return results;
+  }
+
   CampusRoute? findRouteBetweenBuildings({
     required String originBuildingId,
     required String destinationBuildingId,
     NavigationMode mode = NavigationMode.pedestrian,
+    List<CampusIncident> activeIncidents = const [],
   }) {
     final originBuilding = repository.buildingsById[originBuildingId];
     if (originBuilding == null) return null;
@@ -122,6 +235,7 @@ class RouteEngine {
         origin: originLoc,
         destinationId: destinationBuildingId,
         mode: mode,
+        activeIncidents: activeIncidents,
       );
       if (route != null) {
         if (bestRoute == null || route.totalDistance < bestRoute.totalDistance) {
@@ -213,23 +327,13 @@ class RouteEngine {
     LatLng point, {
     NavigationMode mode = NavigationMode.pedestrian,
   }) {
-    CampusNode? nearest;
-    double minDistance = double.infinity;
+    final index =
+        mode == NavigationMode.vehicle ? _roadwayNodesIndex : _allNodesIndex;
 
-    for (final node in repository.nodes) {
-      if (mode == NavigationMode.vehicle) {
-        final edges = repository.adjacencyList[node.id] ?? const [];
-        final hasRoadway = edges.any((e) => e.type == 'roadway');
-        if (!hasRoadway) continue;
-      }
-
-      final d = DistanceCalculator.haversineDistance(point, node.location);
-      if (d < minDistance) {
-        minDistance = d;
-        nearest = node;
-      }
-    }
-
-    return nearest;
+    return index.findNearest(
+      target: point,
+      distanceOf: (node) =>
+          DistanceCalculator.haversineDistance(point, node.location),
+    );
   }
 }
