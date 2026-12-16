@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart' hide DistanceCalculator;
 import 'package:usac_campus_map/usac_campus_map.dart';
@@ -181,6 +183,27 @@ void main() {
       expect(repository.nodes.length, equals(4));
       expect(repository.edges.length, equals(6));
       expect(repository.allPois.length, equals(2));
+    });
+
+    test('loadFromJsonStringsAsync parses full dataset via compute isolate',
+        () async {
+      final asyncRepo = CampusDataRepository();
+      await asyncRepo.loadFromJsonStringsAsync(
+        boundaryStr:
+            File('assets/geojson/usac_boundary.geojson').readAsStringSync(),
+        buildingsStr:
+            File('assets/geojson/usac_buildings.geojson').readAsStringSync(),
+        graphStr: File('assets/graph/campus_graph.json').readAsStringSync(),
+        poisStr: File('assets/pois/usac_pois_and_indoors.json').readAsStringSync(),
+        useIsolate: true,
+      );
+
+      expect(asyncRepo.isLoaded, isTrue);
+      expect(asyncRepo.buildings.length, equals(248));
+      expect(asyncRepo.nodes.length, equals(1470));
+      expect(asyncRepo.edges.length, equals(3618));
+      expect(asyncRepo.allPois.length, equals(41));
+      expect(asyncRepo.hasCoveredPaths, isFalse);
     });
   });
 

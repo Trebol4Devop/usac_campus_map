@@ -51,7 +51,6 @@ flowchart TD
         Sheet["PoiDetailSheet (Ficha con Pestañas)"]
         Badge["RatingClassificationBadge (Badge Dinámico)"]
         Reviews["CommunityReviewsView (Reseñas y Calificar)"]
-        Forum["CommunityForumView (Foro y Respuestas)"]
         Banner["TurnByTurnBanner (Guía de Ruta)"]
         Floors["FloorSelector (Selector de Niveles)"]
     end
@@ -63,7 +62,7 @@ flowchart TD
     subgraph Engines["Motores de Negocio Offline"]
         RouteEng["RouteEngine (A* Multi-modal)"]
         SearchEng["SearchEngine (Búsqueda Difusa con Alias)"]
-        CommunityRepo["CampusCommunityRepository (Reseñas y Foros)"]
+        CommunityRepo["CampusCommunityRepository (Reseñas y Clasificaciones)"]
         DataRepo["CampusDataRepository (GeoJSON y Grafos)"]
     end
 
@@ -268,31 +267,11 @@ RatingClassificationBadge(
 
 ---
 
-## 8. Módulo de Foro Comunitario y Comentarios en Vivo
-
-Permite a los estudiantes debatir, reportar objetos perdidos o pedir información sobre aulas y laboratorios en tiempo real:
-
-- **Hilos Anidados:** Soporta comentarios principales y respuestas subordinadas mediante `parentId`.
-- **Protección de Identidad:** Muestra pseudónimo elegido por el estudiante y carné verificado si aplica.
-- **Soporte Tombstone:** Si un moderador elimina un comentario, este se renderiza automáticamente en gris atenuado (*"Este comentario ha sido retirado por infringir las normas de convivencia."*) preservando legibles las respuestas subordinadas.
-
-```dart
-// Widget autónomo del foro para un lugar específico
-CommunityForumView(
-  targetId: 't-3',
-  targetName: 'Edificio T-3',
-  theme: const UsacMapTheme(),
-)
-```
-
----
-
-## 9. Ficha de Detalle Todo-en-Uno (`PoiDetailSheet`)
+## 8. Ficha de Detalle Todo-en-Uno (`PoiDetailSheet`)
 
 `PoiDetailSheet` es la interfaz integral que unifica:
 1. **Pestaña Detalles:** Pisos, accesos peatonales y botones de trazado de ruta multimodal.
 2. **Pestaña Reseñas:** Badge dinámico de la categoría, desglose de calificaciones, listado de opiniones y botón interactivo para calificar.
-3. **Pestaña Foro:** Hilo de discusión en vivo con caja de texto para enviar comentarios.
 
 ### Modo de Invocación Recomendado:
 ```dart
@@ -302,7 +281,7 @@ PoiDetailSheet.show(
   currentFloor: _controller.selectedFloor,
   userLocation: _controller.userLocation,
   theme: const UsacMapTheme(primaryColor: Color(0xFF002B49)),
-  initialTabIndex: 0, // 0: Detalles, 1: Reseñas, 2: Foro
+  initialTabIndex: 0, // 0: Detalles, 1: Reseñas
   onNavigate: (mode) {
     // Trazar ruta hacia este lugar
   },
@@ -311,19 +290,18 @@ PoiDetailSheet.show(
 
 ---
 
-## 10. Resumen de Clases y Exportaciones de la API
+## 9. Resumen de Clases y Exportaciones de la API
 
 | Símbolo Exportado | Tipo | Descripción |
 | :--- | :--- | :--- |
 | `UsacCampusMap` | Widget | Componente principal de mapa interactivo en Flutter. |
 | `UsacCampusMapController` | Clase | Controlador de estado, ruteo, pisos y geolocalización. |
-| `PoiDetailSheet` | Widget | Ficha inferior modal con pestañas de info, reseñas y debate. |
+| `PoiDetailSheet` | Widget | Ficha inferior modal con pestañas de info y reseñas. |
 | `RatingClassificationConfig` | Modelo | Configuración de niveles, emojis, colores y tags por categoría. |
 | `RatingTierItem` | Modelo | Definición de un nivel de calificación con umbral numérico. |
 | `RatingClassificationBadge`| Widget | Badge visual para mostrar promedios y tags evaluados. |
 | `CommunityReviewsView` | Widget | Listado de reseñas con formulario modal interactivo. |
-| `CommunityForumView` | Widget | Foro con respuestas anidadas y soporte tombstone. |
-| `CampusCommunityRepository`| Servicio | Repositorio de reseñas y debates (aislado o singleton). |
+| `CampusCommunityRepository`| Servicio | Repositorio de reseñas y calificaciones (aislado o singleton). |
 | `FloorSelector` | Widget | Selector flotante de niveles interiores (Sótano, 1, 2, ...). |
 | `TurnByTurnBanner` | Widget | Banner superior con guía direccional paso a paso. |
 | `NavigationMode` | Enum | Modos de ruteo: `pedestrian`, `accessible`, `covered`. |
