@@ -164,44 +164,50 @@ void main() {
       expect(updatedAggr.tagsSummary['has_water'], equals(3));
     });
 
-    test('Liking a review increments likes count', () {
+    test('Liking a review toggles likes count up and down', () {
       final reviews = repo.getReviews('t-3');
       final firstRev = reviews.first;
       final initialLikes = firstRev.likesCount;
 
+      expect(repo.isReviewLiked(firstRev.id), isFalse);
       repo.toggleLikeReview('t-3', firstRev.id);
-      final updatedReviews = repo.getReviews('t-3');
-      expect(updatedReviews.first.likesCount, equals(initialLikes + 1));
+      expect(repo.isReviewLiked(firstRev.id), isTrue);
+      expect(repo.getReviews('t-3').first.likesCount, equals(initialLikes + 1));
+
+      repo.toggleLikeReview('t-3', firstRev.id);
+      expect(repo.isReviewLiked(firstRev.id), isFalse);
+      expect(repo.getReviews('t-3').first.likesCount, equals(initialLikes));
     });
 
-    test('Forum comments support nested replies and tombstone on deleted',
-        () {
-      final comments = repo.getComments('t-3');
-      expect(comments.isNotEmpty, isTrue);
+    test('isolated(seedMockData: false) starts completely empty', () {
+      final emptyRepo =
+          InMemoryCampusCommunityRepository.isolated(seedMockData: false);
+      expect(emptyRepo.getReviews('t-3'), isEmpty);
+      expect(emptyRepo.getAggregate('t-3').totalReviews, equals(0));
+    });
 
-      // Verify tombstone display on deleted comment
-      final deletedComment = comments.firstWhere((c) => c.isDeleted);
-      expect(deletedComment.displayContent,
-          contains('ha sido retirado por infringir las normas de convivencia'));
-      expect(deletedComment.replies.isNotEmpty, isTrue);
+    test('supports custom CampusCommunityRepository backend subclasses',
+        () async {
+      final customRepo = _FakeRemoteCommunityRepository();
+      expect(customRepo.getReviews('t-3'), isEmpty);
 
-      // Submit reply
-      repo.submitComment(
+      await customRepo.refreshTarget('t-3');
+      expect(customRepo.refreshCalls, equals(1));
+      expect(customRepo.getReviews('t-3'), hasLength(1));
+
+      final created = await customRepo.submitReviewAsync(
         targetId: 't-3',
-        content: 'Nueva respuesta al hilo',
-        parentId: comments.first.id,
-        authorAlias: 'SanCarlosTester',
+        targetType: 'building',
+        targetCategory: 'faculty',
+        rating: 5,
+        comment: 'Desde backend remoto',
       );
-
-      final updated = repo.getComments('t-3');
-      expect(
-          updated.first.replies
-              .any((r) => r.content == 'Nueva respuesta al hilo'),
-          isTrue);
+      expect(created.comment, equals('Desde backend remoto'));
+      expect(customRepo.getAggregate('t-3').totalReviews, equals(2));
     });
   });
 
-  group('Presentation Widgets (Reviews, Forum & PoiDetailSheet)', () {
+  group('Presentation Widgets (Reviews & PoiDetailSheet)', () {
     testWidgets('RatingClassificationBadge renders emoji and tags correctly',
         (tester) async {
       final config = RatingClassificationConfig.defaultSanitarios();
@@ -220,11 +226,11 @@ void main() {
 
       expect(find.text('✨'), findsOneWidget);
       expect(find.text('Excelente'), findsOneWidget);
-      expect(find.text('💧 Agua corriente (5)'), findsOneWidget);
-      expect(find.text('🧻 Papel higiénico (4)'), findsOneWidget);
+      expect(find.text('💧 Agua corriente · 5'), findsOneWidget);
+      expect(find.text('🧻 Papel higiénico · 4'), findsOneWidget);
     });
 
-    testWidgets('PoiDetailSheet displays tabs and allows switching to reviews and forum',
+    testWidgets('PoiDetailSheet displays tabs and allows switching to reviews',
         (tester) async {
       final repo = CampusCommunityRepository.isolated();
 
@@ -246,21 +252,14 @@ void main() {
       expect(find.text('Edificio T-3'), findsOneWidget);
       expect(find.text('Detalles'), findsOneWidget);
       expect(find.textContaining('Reseñas'), findsOneWidget);
-      expect(find.textContaining('Foro'), findsOneWidget);
+      expect(find.textContaining('Foro'), findsNothing);
 
       // Switch to Reseñas tab
       await tester.tap(find.textContaining('Reseñas'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Calificar Edificio T-3'), findsOneWidget);
+      expect(find.text('Calificar'), findsOneWidget);
       expect(find.text('IngSistemas2025'), findsOneWidget);
-
-      // Switch to Foro tab
-      await tester.tap(find.textContaining('Foro'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Foro de Discusión en Tiempo Real'), findsOneWidget);
-      expect(find.textContaining('laboratorio de redes'), findsOneWidget);
     });
 
     testWidgets('PoiDetailSheet renders classification badge when POI has classification',
@@ -286,4 +285,94 @@ void main() {
       expect(find.text('Excelente'), findsOneWidget);
     });
   });
+}
+
+class _FakeRemoteCommunityRepository extends CampusCommunityRepository {
+  final InMemoryCampusCommunityRepository _delegate =
+      InMemoryCampusCommunityRepository.isolated(seedMockData: false);
+  final Map<String, List<CampusReview>> _syncedRemote = {};
+  int refreshCalls = 0;
+
+  _FakeRemoteCommunityRepository() : super.base();
+
+  @override
+  Future<void> refreshTarget(String targetId) async {
+    refreshCalls++;
+    _syncedRemote.putIfAbsent(
+      targetId,
+      () => [
+        CampusReview(
+          id: 'remote_1',
+          targetId: targetId,
+          targetType: 'building',
+          targetCategory: 'faculty',
+          userId: 'remote_user_1',
+          authorAlias: 'RemotoUSAC',
+          rating: 4,
+          comment: 'Sincronizada',
+          createdAt: DateTime(2026, 11, 30),
+        ),
+      ],
+    );
+  }
+
+  @override
+  CampusRatingAggregate getAggregate(String targetId, {String? category}) {
+    final all = getReviews(targetId);
+    if (all.isEmpty) {
+      return _delegate.getAggregate(targetId, category: category);
+    }
+    final avg =
+        all.fold<int>(0, (acc, r) => acc + r.rating) / all.length;
+    return CampusRatingAggregate(
+      targetId: targetId,
+      averageRating: avg,
+      totalReviews: all.length,
+    );
+  }
+
+  @override
+  RatingClassificationConfig getClassification(String category) =>
+      _delegate.getClassification(category);
+
+  @override
+  List<CampusReview> getReviews(String targetId) => [
+        ..._delegate.getReviews(targetId),
+        ...(_syncedRemote[targetId] ?? const []),
+      ];
+
+  @override
+  bool isReviewLiked(String reviewId) => _delegate.isReviewLiked(reviewId);
+
+  @override
+  void registerClassification(RatingClassificationConfig config) =>
+      _delegate.registerClassification(config);
+
+  @override
+  CampusReview submitReview({
+    required String targetId,
+    required String targetType,
+    required String targetCategory,
+    required int rating,
+    String? comment,
+    Map<String, bool>? tags,
+    String authorAlias = 'Estudiante Sancarlista',
+    String? authorCarrera,
+    bool authorIsVerified = true,
+  }) =>
+      _delegate.submitReview(
+        targetId: targetId,
+        targetType: targetType,
+        targetCategory: targetCategory,
+        rating: rating,
+        comment: comment,
+        tags: tags,
+        authorAlias: authorAlias,
+        authorCarrera: authorCarrera,
+        authorIsVerified: authorIsVerified,
+      );
+
+  @override
+  void toggleLikeReview(String targetId, String reviewId) =>
+      _delegate.toggleLikeReview(targetId, reviewId);
 }
