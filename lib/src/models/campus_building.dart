@@ -34,6 +34,20 @@ class BuildingEntrance {
     if (nearestNodeId != null) 'nearest_node_id': nearestNodeId,
   };
 
+  BuildingEntrance copyWith({
+    String? id,
+    String? name,
+    LatLng? location,
+    String? nearestNodeId,
+  }) {
+    return BuildingEntrance(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      location: location ?? this.location,
+      nearestNodeId: nearestNodeId ?? this.nearestNodeId,
+    );
+  }
+
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

@@ -234,5 +234,90 @@ void main() {
         );
       }
     });
+
+    test(
+        'AStar supports stairs with ramps in accessible mode, covered edges, and non-walkable blocks',
+        () {
+      const n1 = CampusNode(id: 'n1', location: LatLng(14.5860, -90.5520));
+      const n2 = CampusNode(id: 'n2', location: LatLng(14.5864, -90.5520));
+      const n3 = CampusNode(id: 'n3', location: LatLng(14.5868, -90.5520));
+
+      final nodes = {'n1': n1, 'n2': n2, 'n3': n3};
+      final adj = {
+        'n1': const [
+          CampusEdge(
+            source: 'n1',
+            target: 'n2',
+            weight: 44.0,
+            type: 'stairs',
+            hasRamp: true,
+          ),
+        ],
+        'n2': const [
+          CampusEdge(
+            source: 'n2',
+            target: 'n3',
+            weight: 44.0,
+            type: 'corridor',
+            isCovered: true,
+          ),
+        ],
+        'n3': const <CampusEdge>[],
+      };
+
+      final aStar = AStar(nodes: nodes, adjacencyList: adj);
+      final accRoute = aStar.findShortestPath(
+        startNodeId: 'n1',
+        targetNodeIds: const {'n3'},
+        mode: NavigationMode.accessible,
+      );
+      expect(accRoute, isNotNull);
+      expect(accRoute!.hasStairs, isFalse);
+      expect(accRoute.steps.first.instruction, equals('Use la rampa'));
+
+      // Without ramp, accessible mode is blocked
+      final adjNoRamp = {
+        'n1': const [
+          CampusEdge(
+            source: 'n1',
+            target: 'n2',
+            weight: 44.0,
+            type: 'stairs',
+            hasRamp: false,
+          ),
+        ],
+        'n2': adj['n2']!,
+        'n3': const <CampusEdge>[],
+      };
+      final blocked = AStar(nodes: nodes, adjacencyList: adjNoRamp)
+          .findShortestPath(
+        startNodeId: 'n1',
+        targetNodeIds: const {'n3'},
+        mode: NavigationMode.accessible,
+      );
+      expect(blocked, isNull);
+
+      // Non-walkable edge blocks pedestrian mode
+      final adjClosed = {
+        'n1': const [
+          CampusEdge(
+            source: 'n1',
+            target: 'n2',
+            weight: 44.0,
+            type: 'garden_path',
+            isWalkable: false,
+          ),
+        ],
+        'n2': adj['n2']!,
+        'n3': const <CampusEdge>[],
+      };
+      final closedRoute = AStar(nodes: nodes, adjacencyList: adjClosed)
+          .findShortestPath(
+        startNodeId: 'n1',
+        targetNodeIds: const {'n3'},
+        mode: NavigationMode.pedestrian,
+      );
+      expect(closedRoute, isNull);
+    });
   });
 }
