@@ -70,6 +70,7 @@ Future<T?> showCampusAdaptivePanel<T>({
   return showModalBottomSheet<T>(
     context: context,
     isScrollControlled: true,
+    enableDrag: true,
     backgroundColor: Colors.transparent,
     builder: (ctx) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
@@ -86,4 +87,94 @@ Future<T?> showCampusAdaptivePanel<T>({
       ),
     ),
   );
+}
+
+/// Barra superior arrastrable hacia abajo (táctil y mouse) con opción de botón `×`
+/// para cerrar hojas y submenús inferiores de forma intuitiva.
+class CampusSheetDragHandle extends StatefulWidget {
+  final UsacMapTheme theme;
+  final VoidCallback? onClose;
+  final bool showCloseButton;
+
+  const CampusSheetDragHandle({
+    super.key,
+    required this.theme,
+    this.onClose,
+    this.showCloseButton = false,
+  });
+
+  @override
+  State<CampusSheetDragHandle> createState() => _CampusSheetDragHandleState();
+}
+
+class _CampusSheetDragHandleState extends State<CampusSheetDragHandle> {
+  double _dragDistance = 0.0;
+  bool _dismissed = false;
+
+  void _triggerClose() {
+    if (_dismissed || widget.onClose == null) return;
+    _dismissed = true;
+    widget.onClose!();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final handle = Container(
+      width: 36.0,
+      height: 4.0,
+      decoration: BoxDecoration(
+        color: widget.theme.borderColor,
+        borderRadius: BorderRadius.circular(2.0),
+      ),
+    );
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onVerticalDragStart: (_) {
+        _dragDistance = 0.0;
+        _dismissed = false;
+      },
+      onVerticalDragUpdate: (details) {
+        if (details.delta.dy > 0) {
+          _dragDistance += details.delta.dy;
+          if (_dragDistance >= 28.0) {
+            _triggerClose();
+          }
+        }
+      },
+      onVerticalDragEnd: (details) {
+        if ((details.primaryVelocity ?? 0) > 100.0) {
+          _triggerClose();
+        }
+        _dragDistance = 0.0;
+      },
+      child: widget.showCloseButton && widget.onClose != null
+          ? SizedBox(
+              height: 36.0,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  handle,
+                  Positioned(
+                    right: 6.0,
+                    child: IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: 'Cerrar',
+                      icon: Icon(
+                        Icons.close_rounded,
+                        size: 18.0,
+                        color: widget.theme.textSecondaryColor,
+                      ),
+                      onPressed: widget.onClose,
+                    ),
+                  ),
+                ],
+              ),
+            )
+          : Padding(
+              padding: const EdgeInsets.only(top: 10.0, bottom: 10.0),
+              child: Center(child: handle),
+            ),
+    );
+  }
 }
