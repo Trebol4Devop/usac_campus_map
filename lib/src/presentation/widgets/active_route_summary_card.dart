@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart' hide NavigationMode;
 
 import '../../models/campus_route.dart';
-import '../../models/navigation_mode.dart';
 import '../../models/navigation_tracking_state.dart';
 import '../themes/campus_ui_icons.dart';
 import '../themes/usac_map_theme.dart';
@@ -14,6 +13,7 @@ class ActiveRouteSummaryCard extends StatelessWidget {
   final NavigationTrackingState? trackingState;
   final VoidCallback onStopNavigation;
   final VoidCallback? onRecenter;
+  final VoidCallback? onOpenSettings;
   final UsacMapTheme theme;
   final bool flushBottom;
 
@@ -24,6 +24,7 @@ class ActiveRouteSummaryCard extends StatelessWidget {
     this.trackingState,
     required this.onStopNavigation,
     this.onRecenter,
+    this.onOpenSettings,
     this.theme = const UsacMapTheme(),
     this.flushBottom = false,
   });
@@ -73,14 +74,6 @@ class ActiveRouteSummaryCard extends StatelessWidget {
                           fontSize: 12.0,
                         ),
                       ),
-                      Text(
-                        '· ${_modeLabel(route.mode)}',
-                        style: TextStyle(
-                          fontSize: 12.0,
-                          fontWeight: FontWeight.w700,
-                          color: theme.primaryColor,
-                        ),
-                      ),
                     ],
                   ),
                   const SizedBox(height: 3.0),
@@ -94,15 +87,28 @@ class ActiveRouteSummaryCard extends StatelessWidget {
               ),
             ),
             if (onRecenter != null) ...[
-              const SizedBox(width: 4.0),
+              const SizedBox(width: 2.0),
               IconButton(
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
                 onPressed: onRecenter,
                 color: theme.textPrimaryColor,
                 icon: const Icon(CampusUiIcons.location, size: 18.0),
                 tooltip: 'Centrar',
               ),
             ],
-            const SizedBox(width: 8.0),
+            if (onOpenSettings != null) ...[
+              const SizedBox(width: 2.0),
+              IconButton(
+                visualDensity: VisualDensity.compact,
+                padding: EdgeInsets.zero,
+                onPressed: onOpenSettings,
+                color: theme.textPrimaryColor,
+                icon: const Icon(CampusUiIcons.sliders, size: 18.0),
+                tooltip: 'Configuración',
+              ),
+            ],
+            const SizedBox(width: 6.0),
             SizedBox(
               height: 40.0,
               child: FilledButton(
@@ -135,18 +141,5 @@ class ActiveRouteSummaryCard extends StatelessWidget {
               child: cardContent,
             ),
     );
-  }
-
-  String _modeLabel(NavigationMode mode) {
-    switch (mode) {
-      case NavigationMode.accessible:
-        return 'Accesible';
-      case NavigationMode.covered:
-        return 'Techado';
-      case NavigationMode.vehicle:
-        return 'Vehicular';
-      case NavigationMode.pedestrian:
-        return 'Peatonal';
-    }
   }
 }
