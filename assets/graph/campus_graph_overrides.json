@@ -1,0 +1,453 @@
+{
+  "nodes": [
+    {
+      "id": "usac_s4_plaza",
+      "lat": 14.5872,
+      "lng": -90.55065
+    },
+    {
+      "id": "usac_s2_norte",
+      "lat": 14.58701,
+      "lng": -90.55011
+    },
+    {
+      "id": "usac_s2_sur",
+      "lat": 14.5869,
+      "lng": -90.5501
+    },
+    {
+      "id": "usac_s5_entrada",
+      "lat": 14.58669,
+      "lng": -90.55019
+    },
+    {
+      "id": "usac_s7_entrada",
+      "lat": 14.58628,
+      "lng": -90.55049
+    },
+    {
+      "id": "usac_plaza_s_centro",
+      "lat": 14.5869,
+      "lng": -90.54975
+    },
+    {
+      "id": "usac_s3_oeste",
+      "lat": 14.5871,
+      "lng": -90.54945
+    },
+    {
+      "id": "usac_s3_este",
+      "lat": 14.5871,
+      "lng": -90.54905
+    },
+    {
+      "id": "usac_s1_oeste",
+      "lat": 14.58755,
+      "lng": -90.54919
+    },
+    {
+      "id": "usac_s1_sur",
+      "lat": 14.58735,
+      "lng": -90.54919
+    },
+    {
+      "id": "usac_s6_entrada",
+      "lat": 14.58665,
+      "lng": -90.54934
+    },
+    {
+      "id": "usac_s8_entrada",
+      "lat": 14.58611,
+      "lng": -90.54986
+    },
+    {
+      "id": "usac_m5_entrada",
+      "lat": 14.58761,
+      "lng": -90.5503
+    },
+    {
+      "id": "usac_m4_entrada",
+      "lat": 14.58792,
+      "lng": -90.54914
+    },
+    {
+      "id": "usac_m3_entrada",
+      "lat": 14.58808,
+      "lng": -90.54976
+    },
+    {
+      "id": "usac_m1_entrada",
+      "lat": 14.58852,
+      "lng": -90.54961
+    },
+    {
+      "id": "usac_m2_entrada",
+      "lat": 14.58845,
+      "lng": -90.54906
+    },
+    {
+      "id": "usac_iglu_entrada",
+      "lat": 14.58631,
+      "lng": -90.55338
+    }
+  ],
+  "edges": [
+    {
+      "source": "osm_node_7764258972",
+      "target": "osm_node_2003490354",
+      "weight": 5.9,
+      "type": "roadway",
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_568206843",
+      "target": "osm_node_1083027393",
+      "weight": 6.2,
+      "type": "roadway",
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_5876646246",
+      "target": "usac_s4_plaza",
+      "weight": 45.8,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_5876646276",
+      "target": "usac_s4_plaza",
+      "weight": 52.3,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_s4_plaza",
+      "target": "usac_s2_norte",
+      "weight": 61.8,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_s2_norte",
+      "target": "usac_s2_sur",
+      "weight": 12.3,
+      "type": "corridor",
+      "bidirectional": true,
+      "is_covered": true
+    },
+    {
+      "source": "usac_s2_sur",
+      "target": "usac_s5_entrada",
+      "weight": 25.3,
+      "type": "corridor",
+      "bidirectional": true,
+      "is_covered": true
+    },
+    {
+      "source": "usac_s5_entrada",
+      "target": "usac_s7_entrada",
+      "weight": 55.9,
+      "type": "corridor",
+      "bidirectional": true,
+      "is_covered": true
+    },
+    {
+      "source": "usac_s7_entrada",
+      "target": "osm_node_7764258956",
+      "weight": 31.9,
+      "type": "walkway",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_s2_norte",
+      "target": "usac_plaza_s_centro",
+      "weight": 40.6,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_s2_sur",
+      "target": "usac_plaza_s_centro",
+      "weight": 37.7,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_s5_entrada",
+      "target": "usac_plaza_s_centro",
+      "weight": 52.8,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_plaza_s_centro",
+      "target": "usac_s3_oeste",
+      "weight": 39.2,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_plaza_s_centro",
+      "target": "usac_s6_entrada",
+      "weight": 52.1,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_s3_oeste",
+      "target": "usac_s3_este",
+      "weight": 43.0,
+      "type": "corridor",
+      "bidirectional": true,
+      "is_covered": true
+    },
+    {
+      "source": "usac_s3_este",
+      "target": "osm_node_7764259000",
+      "weight": 28.4,
+      "type": "walkway",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_s3_oeste",
+      "target": "usac_s6_entrada",
+      "weight": 51.4,
+      "type": "corridor",
+      "bidirectional": true,
+      "is_covered": true
+    },
+    {
+      "source": "usac_s6_entrada",
+      "target": "osm_node_7764258981",
+      "weight": 34.9,
+      "type": "walkway",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_s6_entrada",
+      "target": "usac_s8_entrada",
+      "weight": 82.1,
+      "type": "walkway",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_s5_entrada",
+      "target": "usac_s8_entrada",
+      "weight": 73.6,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_s8_entrada",
+      "target": "osm_node_7764258950",
+      "weight": 38.9,
+      "type": "walkway",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_s3_oeste",
+      "target": "usac_s1_sur",
+      "weight": 39.4,
+      "type": "corridor",
+      "bidirectional": true,
+      "is_covered": true
+    },
+    {
+      "source": "usac_s1_sur",
+      "target": "usac_s1_oeste",
+      "weight": 22.2,
+      "type": "corridor",
+      "bidirectional": true,
+      "is_covered": true
+    },
+    {
+      "source": "usac_s1_sur",
+      "target": "osm_node_7764259001",
+      "weight": 42.3,
+      "type": "walkway",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_m5_entrada",
+      "target": "osm_node_5876646247",
+      "weight": 47.9,
+      "type": "walkway",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_m5_entrada",
+      "target": "usac_s4_plaza",
+      "weight": 59.1,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_m5_entrada",
+      "target": "usac_s2_norte",
+      "weight": 69.8,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_m5_entrada",
+      "target": "usac_m3_entrada",
+      "weight": 78.2,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_m3_entrada",
+      "target": "osm_node_11748506354",
+      "weight": 25.4,
+      "type": "walkway",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_m3_entrada",
+      "target": "usac_m1_entrada",
+      "weight": 51.5,
+      "type": "corridor",
+      "bidirectional": true,
+      "is_covered": true
+    },
+    {
+      "source": "usac_m1_entrada",
+      "target": "osm_node_11748506358",
+      "weight": 33.1,
+      "type": "walkway",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_m1_entrada",
+      "target": "usac_m2_entrada",
+      "weight": 59.7,
+      "type": "corridor",
+      "bidirectional": true,
+      "is_covered": true
+    },
+    {
+      "source": "usac_m2_entrada",
+      "target": "osm_node_11748506360",
+      "weight": 47.8,
+      "type": "walkway",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_m2_entrada",
+      "target": "usac_m4_entrada",
+      "weight": 59.6,
+      "type": "corridor",
+      "bidirectional": true,
+      "is_covered": true
+    },
+    {
+      "source": "usac_m3_entrada",
+      "target": "usac_m4_entrada",
+      "weight": 69.0,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_m4_entrada",
+      "target": "osm_node_7764259014",
+      "weight": 53.2,
+      "type": "walkway",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_m4_entrada",
+      "target": "usac_s1_oeste",
+      "weight": 41.5,
+      "type": "garden_path",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_iglu_entrada",
+      "target": "osm_node_6244962616",
+      "weight": 31.5,
+      "type": "walkway",
+      "bidirectional": true
+    },
+    {
+      "source": "usac_iglu_entrada",
+      "target": "osm_node_3835332621",
+      "weight": 32.8,
+      "type": "walkway",
+      "bidirectional": true
+    }
+  ],
+  "edge_overrides": [
+    {
+      "source": "osm_node_3833879038",
+      "target": "osm_node_3833879039",
+      "has_ramp": true,
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_3833879040",
+      "target": "osm_node_3833879041",
+      "has_ramp": true,
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_4258222373",
+      "target": "osm_node_4251891370",
+      "has_ramp": true,
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_4251891370",
+      "target": "osm_node_3833549870",
+      "has_ramp": true,
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_3833549430",
+      "target": "osm_node_3833549429",
+      "has_ramp": true,
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_3833549441",
+      "target": "osm_node_3833549442",
+      "has_ramp": true,
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_3833549448",
+      "target": "osm_node_3833549447",
+      "has_ramp": true,
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_3833549452",
+      "target": "osm_node_3833549451",
+      "has_ramp": true,
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_3833549422",
+      "target": "osm_node_3833549421",
+      "has_ramp": true,
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_3833549424",
+      "target": "osm_node_3833549425",
+      "has_ramp": true,
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_3833549425",
+      "target": "osm_node_11872703604",
+      "has_ramp": true,
+      "bidirectional": true
+    },
+    {
+      "source": "osm_node_2528955308",
+      "target": "osm_node_3833549404",
+      "has_ramp": true,
+      "bidirectional": true
+    }
+  ]
+}
