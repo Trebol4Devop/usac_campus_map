@@ -318,21 +318,13 @@ class AStar {
     }
 
     final steps = <RouteStep>[];
-    var groupAction = 'Inicie el recorrido por ${_humanSurfaceLabel(routeEdges.first.type)}';
+    var groupAction =
+        'Siga por ${_humanSurfaceLabel(routeEdges.first.type)}';
     var groupType = routeEdges.first.type;
     var groupDistance = routeEdges.first.weight;
     var groupLocation = routeNodes.first.location;
 
-    String formatInstruction(String action, double distance, LatLng loc) {
-      final rawLandmark = landmarkResolver?.call(loc);
-      final landmark = rawLandmark
-          ?.replaceAll(RegExp(r'\s*\([^)]*\)'), '')
-          .replaceAll(RegExp(r'\s{2,}'), ' ')
-          .trim();
-      final landmarkSuffix =
-          landmark != null && landmark.isNotEmpty ? ' cerca de $landmark' : '';
-      return '$action$landmarkSuffix · ${distance.toStringAsFixed(0)} m';
-    }
+    String formatInstruction(String action) => action;
 
     for (int i = 1; i < routeEdges.length; i++) {
       final prevNode = routeNodes[i - 1];
@@ -350,8 +342,8 @@ class AStar {
       );
 
       final diff = ((bearing2 - bearing1 + 540) % 360) - 180;
-      final isColinearSameType =
-          currentEdge.type == groupType && diff.abs() <= 30.0;
+      final isColinearSameType = currentEdge.type == groupType &&
+          (diff.abs() <= 30.0 || currentEdge.weight < 6.0 || groupDistance < 6.0);
 
       if (isColinearSameType) {
         groupDistance += currentEdge.weight;
@@ -360,11 +352,7 @@ class AStar {
 
       steps.add(
         RouteStep(
-          instruction: formatInstruction(
-            groupAction,
-            groupDistance,
-            groupLocation,
-          ),
+          instruction: formatInstruction(groupAction),
           distance: groupDistance,
           type: groupType,
           location: groupLocation,
@@ -372,19 +360,19 @@ class AStar {
       );
 
       if (currentEdge.type == 'stairs') {
-        groupAction = 'Suba o baje por las gradas';
+        groupAction = 'Use las gradas';
       } else if (currentEdge.type == 'covered') {
-        groupAction = 'Continúe por el pasillo techado';
+        groupAction = 'Siga por el pasillo techado';
       } else if (diff < -45) {
         groupAction = 'Gire a la izquierda';
       } else if (diff > 45) {
         groupAction = 'Gire a la derecha';
       } else if (diff < -25) {
-        groupAction = 'Gire levemente a la izquierda';
+        groupAction = 'Ligeramente a la izquierda';
       } else if (diff > 25) {
-        groupAction = 'Gire levemente a la derecha';
+        groupAction = 'Ligeramente a la derecha';
       } else {
-        groupAction = 'Continúe recto por ${_humanSurfaceLabel(currentEdge.type)}';
+        groupAction = 'Siga recto por ${_humanSurfaceLabel(currentEdge.type)}';
       }
 
       groupType = currentEdge.type;
@@ -394,11 +382,7 @@ class AStar {
 
     steps.add(
       RouteStep(
-        instruction: formatInstruction(
-          groupAction,
-          groupDistance,
-          groupLocation,
-        ),
+        instruction: formatInstruction(groupAction),
         distance: groupDistance,
         type: groupType,
         location: groupLocation,
