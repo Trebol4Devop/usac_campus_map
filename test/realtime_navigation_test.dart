@@ -284,5 +284,108 @@ void main() {
       expect(controller.isNavigating, isFalse);
       expect(controller.navigationTrackingState, isNull);
     });
+
+    test('Custom building origin does not auto-reroute to off-campus GPS location', () {
+      final repo = CampusDataRepository()
+        ..loadFromJson(
+          boundaryJson: {'type': 'FeatureCollection', 'features': []},
+          buildingsJson: {
+            'type': 'FeatureCollection',
+            'features': [
+              {
+                'type': 'Feature',
+                'properties': {
+                  'id': 't-3',
+                  'name': 'Edificio T-3',
+                  'code': 'T-3',
+                  'category': 'faculty',
+                  'floors_count': 1,
+                  'entrances': [
+                    {
+                      'id': 't-3-e0',
+                      'name': 'Puerta Principal',
+                      'lat': 14.58752,
+                      'lng': -90.55310,
+                      'nearest_node_id': 'n_t3',
+                    },
+                  ],
+                },
+                'geometry': {
+                  'type': 'Polygon',
+                  'coordinates': [
+                    [
+                      [-90.5533, 14.5877],
+                      [-90.5529, 14.5877],
+                      [-90.5529, 14.5873],
+                      [-90.5533, 14.5873],
+                      [-90.5533, 14.5877],
+                    ]
+                  ],
+                },
+              },
+              {
+                'type': 'Feature',
+                'properties': {
+                  'id': 's-2',
+                  'name': 'Edificio S-2',
+                  'code': 'S-2',
+                  'category': 'faculty',
+                  'floors_count': 1,
+                  'entrances': [
+                    {
+                      'id': 's-2-e0',
+                      'name': 'Puerta Norte',
+                      'lat': 14.58701,
+                      'lng': -90.55011,
+                      'nearest_node_id': 'n_s2',
+                    },
+                  ],
+                },
+                'geometry': {
+                  'type': 'Polygon',
+                  'coordinates': [
+                    [
+                      [-90.5503, 14.5872],
+                      [-90.5499, 14.5872],
+                      [-90.5499, 14.5868],
+                      [-90.5503, 14.5868],
+                      [-90.5503, 14.5872],
+                    ]
+                  ],
+                },
+              },
+            ],
+          },
+          graphJson: {
+            'nodes': [
+              {'id': 'n_t3', 'lat': 14.58752, 'lng': -90.55310},
+              {'id': 'n_s2', 'lat': 14.58701, 'lng': -90.55011},
+            ],
+            'edges': [
+              {
+                'source': 'n_t3',
+                'target': 'n_s2',
+                'weight': 320.0,
+                'type': 'walkway',
+              },
+            ],
+          },
+          poisJson: {'buildings': []},
+        );
+
+      final controller = UsacCampusMapController(repository: repo);
+      // Simulate user GPS far outside USAC campus
+      controller.updateUserLocation(const LatLng(14.6349, -90.5069));
+
+      final route = controller.startRouteBetweenBuildings(
+        origin: repo.buildingsById['t-3']!,
+        destination: repo.buildingsById['s-2']!,
+      );
+
+      expect(route, isNotNull);
+      expect(controller.currentRoute, isNotNull);
+      expect(controller.currentRoute!.nodes.first.id, equals('n_t3'));
+      expect(controller.currentRoute!.totalDistance, lessThan(400.0));
+    });
   });
 }
