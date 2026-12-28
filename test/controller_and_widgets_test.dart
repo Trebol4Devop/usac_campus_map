@@ -276,8 +276,9 @@ void main() {
       await tester.tap(find.text('Cómo llegar'));
       expect(chosenMode, equals(NavigationMode.pedestrian));
 
-      await tester.tap(find.byTooltip('Ruta techada'));
-      expect(chosenMode, equals(NavigationMode.covered));
+      expect(find.byTooltip('Ruta techada'), findsNothing);
+      expect(find.byTooltip('Ruta accesible'), findsNothing);
+      expect(find.byTooltip('Cambiar origen'), findsNothing);
     });
 
     testWidgets('UsacCampusMap mounts properly with controller', (tester) async {
@@ -320,28 +321,41 @@ void main() {
       );
       await tester.pump();
 
-      // Sheet header and category chips visible; clear button and mode selector hidden initially
-      expect(find.text('Explorar'), findsOneWidget);
+      // Compact Google Maps/Waze default: floating category chips visible, explore sheet collapsed
+      expect(find.byType(CampusExploreSheet), findsNothing);
       expect(find.text('Facultades'), findsOneWidget);
       expect(find.text('Cafeterías'), findsOneWidget);
       expect(find.byTooltip('Limpiar'), findsNothing);
       expect(find.byTooltip('A pie'), findsNothing);
       expect(find.byTooltip('En vehículo'), findsNothing);
 
-      // Tap Facultades category chip -> filters to Edificio T-3 (1 match) and shows clear button
-      await tester.tap(find.text('Facultades').last);
+      // Tap Facultades category chip -> opens compact explore sheet filtered to Edificio T-3
+      await tester.tap(find.text('Facultades').first);
       await tester.pump();
 
-      expect(find.text('Facultades'), findsNWidgets(2));
-      expect(find.text('1'), findsOneWidget);
+      expect(find.byType(CampusExploreSheet), findsOneWidget);
+      expect(find.text('Facultades'), findsOneWidget);
+      expect(find.text('Todos'), findsNothing);
+      expect(find.text('1'), findsNothing);
       expect(find.text('Edificio T-3'), findsOneWidget);
-      expect(find.byTooltip('Limpiar'), findsOneWidget);
-
-      // Tap clear button -> restores Explorar and hides clear button
-      await tester.tap(find.byTooltip('Limpiar'));
-      await tester.pump();
-      expect(find.text('Explorar'), findsOneWidget);
       expect(find.byTooltip('Limpiar'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(CampusExploreSheet),
+          matching: find.byTooltip('Cerrar'),
+        ),
+        findsOneWidget,
+      );
+
+      // Tap X inside explore sheet -> closes explore sheet and restores full map visibility
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CampusExploreSheet),
+          matching: find.byTooltip('Cerrar'),
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(CampusExploreSheet), findsNothing);
 
       // Start route -> hides exploration sheet and shows ActiveRouteSummaryCard, TurnByTurnBanner, and mode selector
       final t3 = repository.buildingsById['t-3']!;
@@ -379,7 +393,7 @@ void main() {
       await tester.tap(find.byTooltip('Configuración'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Capas'), findsOneWidget);
+      expect(find.text('Opciones'), findsOneWidget);
       expect(find.text('Híbrido'), findsOneWidget);
       expect(find.text('Satélite'), findsOneWidget);
       expect(find.text('Calles'), findsOneWidget);
@@ -394,6 +408,12 @@ void main() {
       await tester.tap(find.text('Satélite'));
       await tester.pump();
       expect(controller.mapLayer, equals(CampusMapLayerType.satellite));
+
+      await tester.ensureVisible(find.byType(Switch).at(0));
+      expect(tester.widget<Switch>(find.byType(Switch).at(0)).value, isFalse);
+      await tester.tap(find.byType(Switch).at(0));
+      await tester.pump();
+      expect(tester.widget<Switch>(find.byType(Switch).at(0)).value, isTrue);
 
       await tester.ensureVisible(find.byType(Switch).at(1));
       await tester.tap(find.byType(Switch).at(1));
@@ -464,6 +484,7 @@ void main() {
             body: UsacCampusMap(
               controller: controller,
               theme: darkTheme,
+              showExploreSheet: true,
               onArViewTap: () {},
               featureGate: (featureId) =>
                   featureId != CampusMapFeatures.vehicleRouting &&
@@ -632,7 +653,10 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: UsacCampusMap(controller: controller),
+            body: UsacCampusMap(
+              controller: controller,
+              showExploreSheet: true,
+            ),
           ),
         ),
       );
@@ -683,7 +707,10 @@ void main() {
         MaterialApp(
           theme: hostTheme,
           home: Scaffold(
-            body: UsacCampusMap(controller: controller),
+            body: UsacCampusMap(
+              controller: controller,
+              showExploreSheet: true,
+            ),
           ),
         ),
       );
@@ -767,6 +794,137 @@ void main() {
 
       expect(expandedMarkers.length, equals(2));
       expect(expandedMarkers.first.child, isA<CampusMapPin>());
+    });
+
+    test(
+        'CampusMapLayerBuilder hides internal POIs on building selection and avoids overlapping route destination pins',
+        () {
+      final t3 = repository.buildingsById['t-3']!;
+      final biblio = repository.buildingsById['biblio']!;
+
+      // Building selected without active route:
+      // internal POI ("Cajero 5B") is NOT rendered as a map pin; only the building pin appears.
+      final selectedMarkers = CampusMapLayerBuilder.buildMarkers(
+        theme: const UsacMapTheme(),
+        userLocation: null,
+        userHeading: null,
+        selectedBuilding: t3,
+        selectedPoi: null,
+        selectedFloor: 1,
+        currentRoute: null,
+        filteredPlaces: const [],
+        showFilterPins: false,
+        onUserLocationTap: null,
+        onBuildingPinTap: (_) {},
+        onPoiPinTap: (_, __) {},
+      );
+
+      final selectedPins =
+          selectedMarkers.where((m) => m.child is CampusMapPin).toList();
+      expect(selectedPins.length, equals(1));
+      expect(
+        selectedMarkers.where((m) => m.child is Tooltip).length,
+        equals(t3.entrances
+            .where(
+              (e) =>
+                  DistanceCalculator.haversineDistance(e.location, t3.center) >=
+                  10.0,
+            )
+            .length),
+      );
+
+      // With active route to t-3:
+      // no entrance markers, no duplicate building pin, just origin + 1 destination CampusMapPin.
+      final route = CampusRoute(
+        points: [biblio.center, t3.entrances.first.location],
+        nodes: [
+          CampusNode(id: 'n2', location: biblio.center),
+          CampusNode(id: 'n1', location: t3.entrances.first.location),
+        ],
+        edges: const [
+          CampusEdge(source: 'n2', target: 'n1', weight: 100.0, type: 'walkway'),
+        ],
+        totalDistance: 100.0,
+        estimatedTimeMinutes: 1.5,
+        mode: NavigationMode.pedestrian,
+        steps: const [],
+      );
+
+      final routeMarkers = CampusMapLayerBuilder.buildMarkers(
+        theme: const UsacMapTheme(),
+        userLocation: null,
+        userHeading: null,
+        selectedBuilding: t3,
+        selectedPoi: null,
+        selectedFloor: 1,
+        currentRoute: route,
+        filteredPlaces: [
+          CampusPlaceItem(
+            id: t3.id,
+            name: t3.name,
+            code: t3.code,
+            category: t3.category,
+            location: t3.center,
+            building: t3,
+          ),
+        ],
+        showFilterPins: true,
+        onUserLocationTap: null,
+        onBuildingPinTap: (_) {},
+        onPoiPinTap: (_, __) {},
+      );
+
+      expect(routeMarkers.length, equals(2));
+      expect(routeMarkers.where((m) => m.child is CampusMapPin).length, equals(1));
+      expect(routeMarkers.last.point, equals(t3.entrances.first.location));
+    });
+
+    test(
+        'CampusMapLayerBuilder draws smaller inner buildings above larger enclosing polygons and selects inner building on tap',
+        () {
+      const enclosingParking = CampusBuilding(
+        id: 'parqueo_grande',
+        name: 'Parqueo General',
+        code: 'PQ',
+        category: 'parking',
+        floorsCount: 1,
+        center: LatLng(14.58775, -90.55320),
+        polygon: [
+          LatLng(14.5882, -90.5540),
+          LatLng(14.5882, -90.5525),
+          LatLng(14.5873, -90.5525),
+          LatLng(14.5873, -90.5540),
+          LatLng(14.5882, -90.5540),
+        ],
+      );
+      final innerT3 = repository.buildingsById['t-3']!;
+      final buildings = [enclosingParking, innerT3];
+
+      // Tap inside T-3 (even though enclosingParking is first in the list) -> picks T-3
+      final hitInsideT3 = CampusMapLayerBuilder.resolveTappedBuilding(
+        buildings,
+        innerT3.center,
+      );
+      expect(hitInsideT3?.id, equals('t-3'));
+
+      // Tap in parking outside T-3 -> picks enclosingParking
+      final hitParkingOnly = CampusMapLayerBuilder.resolveTappedBuilding(
+        buildings,
+        const LatLng(14.5881, -90.5539),
+      );
+      expect(hitParkingOnly?.id, equals('parqueo_grande'));
+
+      // Polygon draw order: larger parking first (underneath), inner T-3 second (on top)
+      final polygons = CampusMapLayerBuilder.buildBuildingPolygons(
+        buildings: buildings,
+        selectedBuilding: null,
+        activeLayer: CampusMapLayerType.streets,
+        theme: const UsacMapTheme(),
+      );
+      expect(polygons.length, equals(2));
+      expect(polygons.first.points.length, equals(enclosingParking.polygon.length));
+      expect(polygons.first.points.first, equals(enclosingParking.polygon.first));
+      expect(polygons.last.points.first, equals(innerT3.polygon.first));
     });
   });
 }
