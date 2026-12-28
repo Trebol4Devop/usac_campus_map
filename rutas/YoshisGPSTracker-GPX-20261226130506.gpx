@@ -1,0 +1,2631 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Yoshi's GPS Tracker"
+     xmlns="http://www.topografix.com/GPX/1/1"
+     xmlns:yoshigps="http://yoshisgpstracker.app/gpx/1">
+  <metadata>
+    <name>Yoshis-GPS-Tracker-20261226130506</name>
+    <desc>Location history data of Yoshi's GPS Tracker on 20261226130506</desc>
+  </metadata>
+  <trk>
+    <trkseg>
+      <trkpt lat="14.5878488037" lon="-90.5524988265">
+        <ele>1489.73</ele>
+        <time>2026-12-26T19:05:37.003Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:05:37.003Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>9.75</yoshigps:horizontal>
+            <yoshigps:vertical>3.33</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5878605384" lon="-90.5524961783">
+        <ele>1489.76</ele>
+        <time>2026-12-26T19:05:42.003Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:05:42.003Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>8.92</yoshigps:horizontal>
+            <yoshigps:vertical>3.26</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5878764268" lon="-90.5525011072">
+        <ele>1489.90</ele>
+        <time>2026-12-26T19:05:47.004Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:05:47.004Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>8.35</yoshigps:horizontal>
+            <yoshigps:vertical>3.70</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5878965249" lon="-90.5524987790">
+        <ele>1489.90</ele>
+        <time>2026-12-26T19:05:52.004Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:05:52.004Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.88</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5879159434" lon="-90.5524780622">
+        <ele>1489.96</ele>
+        <time>2026-12-26T19:05:57.004Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:05:57.004Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.17</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5879366562" lon="-90.5524580791">
+        <ele>1489.69</ele>
+        <time>2026-12-26T19:06:02.004Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:06:02.004Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.69</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5879527417" lon="-90.5524469451">
+        <ele>1490.04</ele>
+        <time>2026-12-26T19:06:07.004Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:06:07.004Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.73</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5879871005" lon="-90.5524350500">
+        <ele>1489.83</ele>
+        <time>2026-12-26T19:06:12.004Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:06:12.004Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.22</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5879933735" lon="-90.5524230131">
+        <ele>1489.94</ele>
+        <time>2026-12-26T19:06:17.004Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:06:17.004Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.29</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5880296190" lon="-90.5523811616">
+        <ele>1490.32</ele>
+        <time>2026-12-26T19:06:22.005Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:06:22.005Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>7.73</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5880560705" lon="-90.5523609537">
+        <ele>1490.09</ele>
+        <time>2026-12-26T19:06:27.005Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:06:27.005Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.77</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5880860011" lon="-90.5523488711">
+        <ele>1489.99</ele>
+        <time>2026-12-26T19:06:32.005Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:06:32.005Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.60</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881062631" lon="-90.5523352293">
+        <ele>1490.31</ele>
+        <time>2026-12-26T19:06:37.005Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:06:37.005Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.97</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881508183" lon="-90.5523118390">
+        <ele>1489.80</ele>
+        <time>2026-12-26T19:06:42.005Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:06:42.005Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.80</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881917720" lon="-90.5522922587">
+        <ele>1490.02</ele>
+        <time>2026-12-26T19:06:47.005Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:06:47.005Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.49</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882075995" lon="-90.5522850351">
+        <ele>1490.96</ele>
+        <time>2026-12-26T19:06:52.005Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:06:52.005Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.17</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882469239" lon="-90.5522820426">
+        <ele>1490.18</ele>
+        <time>2026-12-26T19:06:57.006Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:06:57.006Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.91</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882839762" lon="-90.5522746016">
+        <ele>1489.71</ele>
+        <time>2026-12-26T19:07:02.006Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:07:02.006Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.73</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883168891" lon="-90.5522804583">
+        <ele>1490.13</ele>
+        <time>2026-12-26T19:07:07.006Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:07:07.006Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.65</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883481513" lon="-90.5522711463">
+        <ele>1489.80</ele>
+        <time>2026-12-26T19:07:12.006Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:07:12.006Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.58</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883860014" lon="-90.5522585696">
+        <ele>1489.90</ele>
+        <time>2026-12-26T19:07:17.006Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:07:17.006Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.43</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884068119" lon="-90.5522639993">
+        <ele>1490.12</ele>
+        <time>2026-12-26T19:07:22.006Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:07:22.006Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.04</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884464845" lon="-90.5522657740">
+        <ele>1490.15</ele>
+        <time>2026-12-26T19:07:27.006Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:07:27.006Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.22</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884857336" lon="-90.5522692442">
+        <ele>1490.26</ele>
+        <time>2026-12-26T19:07:32.007Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:07:32.007Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.50</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885059492" lon="-90.5522812745">
+        <ele>1489.42</ele>
+        <time>2026-12-26T19:07:37.007Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:07:37.007Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.31</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885136939" lon="-90.5522765431">
+        <ele>1490.06</ele>
+        <time>2026-12-26T19:07:42.007Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:07:42.007Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.55</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884840123" lon="-90.5522702259">
+        <ele>1490.15</ele>
+        <time>2026-12-26T19:07:47.007Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:07:47.007Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.01</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885102093" lon="-90.5522346847">
+        <ele>1490.06</ele>
+        <time>2026-12-26T19:07:52.007Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:07:52.007Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.30</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885442513" lon="-90.5522207576">
+        <ele>1490.19</ele>
+        <time>2026-12-26T19:07:57.007Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:07:57.007Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.97</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885599214" lon="-90.5522002341">
+        <ele>1490.10</ele>
+        <time>2026-12-26T19:08:02.007Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:08:02.007Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.11</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885634995" lon="-90.5521643544">
+        <ele>1490.19</ele>
+        <time>2026-12-26T19:08:07.008Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:08:07.008Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.23</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885576547" lon="-90.5521377502">
+        <ele>1490.44</ele>
+        <time>2026-12-26T19:08:12.008Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:08:12.008Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.69</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885661894" lon="-90.5521071858">
+        <ele>1490.88</ele>
+        <time>2026-12-26T19:08:17.008Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:08:17.008Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.25</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885590452" lon="-90.5520833544">
+        <ele>1490.98</ele>
+        <time>2026-12-26T19:08:22.008Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:08:22.008Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.07</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885681405" lon="-90.5520461508">
+        <ele>1491.16</ele>
+        <time>2026-12-26T19:08:27.008Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:08:27.008Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.41</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885744971" lon="-90.5520030384">
+        <ele>1491.00</ele>
+        <time>2026-12-26T19:08:32.008Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:08:32.008Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.15</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885669386" lon="-90.5519725187">
+        <ele>1492.11</ele>
+        <time>2026-12-26T19:08:37.008Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:08:37.008Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.79</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885665927" lon="-90.5519368160">
+        <ele>1492.00</ele>
+        <time>2026-12-26T19:08:42.009Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:08:42.009Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.04</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885470658" lon="-90.5518971242">
+        <ele>1492.08</ele>
+        <time>2026-12-26T19:08:47.009Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:08:47.009Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.94</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885230229" lon="-90.5518550556">
+        <ele>1492.31</ele>
+        <time>2026-12-26T19:08:52.009Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:08:52.009Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.09</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885065095" lon="-90.5518146368">
+        <ele>1492.43</ele>
+        <time>2026-12-26T19:08:58.009Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:08:58.009Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.34</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884866359" lon="-90.5517714934">
+        <ele>1492.41</ele>
+        <time>2026-12-26T19:09:03.009Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:09:03.009Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.05</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884720498" lon="-90.5517318538">
+        <ele>1492.49</ele>
+        <time>2026-12-26T19:09:08.009Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:09:08.009Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.40</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884628594" lon="-90.5516920671">
+        <ele>1492.60</ele>
+        <time>2026-12-26T19:09:13.009Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:09:13.009Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.87</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884530423" lon="-90.5516491978">
+        <ele>1492.51</ele>
+        <time>2026-12-26T19:09:18.010Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:09:18.010Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.24</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884383381" lon="-90.5516179276">
+        <ele>1492.72</ele>
+        <time>2026-12-26T19:09:23.010Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:09:23.010Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.55</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884278030" lon="-90.5515755894">
+        <ele>1492.68</ele>
+        <time>2026-12-26T19:09:28.010Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:09:28.010Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.40</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884118687" lon="-90.5515323461">
+        <ele>1493.07</ele>
+        <time>2026-12-26T19:09:33.010Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:09:33.010Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>2.93</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884140483" lon="-90.5514906738">
+        <ele>1492.98</ele>
+        <time>2026-12-26T19:09:38.010Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:09:38.010Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.75</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884262675" lon="-90.5514573804">
+        <ele>1492.66</ele>
+        <time>2026-12-26T19:09:43.010Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:09:43.010Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.22</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884337602" lon="-90.5514184698">
+        <ele>1493.18</ele>
+        <time>2026-12-26T19:09:48.010Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:09:48.010Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.56</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884338243" lon="-90.5513834083">
+        <ele>1493.18</ele>
+        <time>2026-12-26T19:09:53.011Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:09:53.011Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.72</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884393935" lon="-90.5513494393">
+        <ele>1493.93</ele>
+        <time>2026-12-26T19:09:58.011Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:09:58.011Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.80</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884354839" lon="-90.5513071590">
+        <ele>1493.23</ele>
+        <time>2026-12-26T19:10:03.011Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:10:03.011Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.87</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884397455" lon="-90.5512699301">
+        <ele>1493.14</ele>
+        <time>2026-12-26T19:10:08.011Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:10:08.011Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.88</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884459056" lon="-90.5512370589">
+        <ele>1492.47</ele>
+        <time>2026-12-26T19:10:13.011Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:10:13.011Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.94</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884552591" lon="-90.5511999214">
+        <ele>1493.06</ele>
+        <time>2026-12-26T19:10:18.011Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:10:18.011Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.93</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884506400" lon="-90.5511595682">
+        <ele>1492.42</ele>
+        <time>2026-12-26T19:10:23.011Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:10:23.011Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.84</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884545348" lon="-90.5511147764">
+        <ele>1492.74</ele>
+        <time>2026-12-26T19:10:28.012Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:10:28.012Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.81</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884628692" lon="-90.5510738259">
+        <ele>1492.09</ele>
+        <time>2026-12-26T19:10:33.012Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:10:33.012Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.48</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884647125" lon="-90.5510427332">
+        <ele>1493.43</ele>
+        <time>2026-12-26T19:10:38.012Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:10:38.012Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.67</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884706753" lon="-90.5510145173">
+        <ele>1492.98</ele>
+        <time>2026-12-26T19:10:43.012Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:10:43.012Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.22</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884667465" lon="-90.5509794193">
+        <ele>1492.88</ele>
+        <time>2026-12-26T19:10:48.012Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:10:48.012Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.56</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884666632" lon="-90.5509664497">
+        <ele>1492.57</ele>
+        <time>2026-12-26T19:10:53.012Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:10:53.012Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.03</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884417098" lon="-90.5509629571">
+        <ele>1492.55</ele>
+        <time>2026-12-26T19:10:58.012Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:10:58.012Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.97</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884378534" lon="-90.5509582840">
+        <ele>1492.39</ele>
+        <time>2026-12-26T19:11:03.013Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:11:03.013Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.42</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884398552" lon="-90.5509494372">
+        <ele>1492.72</ele>
+        <time>2026-12-26T19:11:08.013Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:11:08.013Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>7.10</yoshigps:horizontal>
+            <yoshigps:vertical>3.55</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884641054" lon="-90.5509459047">
+        <ele>1492.41</ele>
+        <time>2026-12-26T19:11:13.013Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:11:13.013Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.81</yoshigps:horizontal>
+            <yoshigps:vertical>4.52</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884708589" lon="-90.5509416343">
+        <ele>1492.47</ele>
+        <time>2026-12-26T19:11:19.013Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:11:19.013Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>9.28</yoshigps:horizontal>
+            <yoshigps:vertical>4.03</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884663696" lon="-90.5509433140">
+        <ele>1492.69</ele>
+        <time>2026-12-26T19:11:24.013Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:11:24.013Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>7.01</yoshigps:horizontal>
+            <yoshigps:vertical>3.95</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884857610" lon="-90.5509493407">
+        <ele>1492.36</ele>
+        <time>2026-12-26T19:11:29.013Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:11:29.013Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.81</yoshigps:horizontal>
+            <yoshigps:vertical>3.44</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885187100" lon="-90.5509471117">
+        <ele>1492.49</ele>
+        <time>2026-12-26T19:11:34.013Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:11:34.013Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.71</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885448377" lon="-90.5509168456">
+        <ele>1492.24</ele>
+        <time>2026-12-26T19:11:39.014Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:11:39.014Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.48</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885449773" lon="-90.5508838677">
+        <ele>1492.86</ele>
+        <time>2026-12-26T19:11:44.014Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:11:44.014Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.13</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885413726" lon="-90.5508487646">
+        <ele>1492.37</ele>
+        <time>2026-12-26T19:11:49.014Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:11:49.014Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.59</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885329555" lon="-90.5508141143">
+        <ele>1492.70</ele>
+        <time>2026-12-26T19:11:54.014Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:11:54.014Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.41</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885212989" lon="-90.5507817745">
+        <ele>1492.52</ele>
+        <time>2026-12-26T19:11:59.014Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:11:59.014Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.15</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885025611" lon="-90.5507456874">
+        <ele>1492.35</ele>
+        <time>2026-12-26T19:12:04.014Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:12:04.014Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.36</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884627657" lon="-90.5507100276">
+        <ele>1491.88</ele>
+        <time>2026-12-26T19:12:09.014Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:12:09.014Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.48</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884362203" lon="-90.5506911145">
+        <ele>1492.18</ele>
+        <time>2026-12-26T19:12:14.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:12:14.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.37</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884266890" lon="-90.5506621904">
+        <ele>1491.59</ele>
+        <time>2026-12-26T19:12:19.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:12:19.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.34</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883893363" lon="-90.5506370878">
+        <ele>1492.01</ele>
+        <time>2026-12-26T19:12:24.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:12:24.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.18</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883554973" lon="-90.5506487587">
+        <ele>1491.70</ele>
+        <time>2026-12-26T19:12:29.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:12:29.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.55</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883201248" lon="-90.5506357610">
+        <ele>1492.05</ele>
+        <time>2026-12-26T19:12:34.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:12:34.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.54</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882948867" lon="-90.5506233602">
+        <ele>1491.98</ele>
+        <time>2026-12-26T19:12:39.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:12:39.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>2.93</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882802718" lon="-90.5505987303">
+        <ele>1492.15</ele>
+        <time>2026-12-26T19:12:44.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:12:44.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>2.95</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882633597" lon="-90.5505772644">
+        <ele>1492.22</ele>
+        <time>2026-12-26T19:12:49.016Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:12:49.016Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.40</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882496670" lon="-90.5505687233">
+        <ele>1492.50</ele>
+        <time>2026-12-26T19:12:54.016Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:12:54.016Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.42</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882518265" lon="-90.5505349040">
+        <ele>1492.74</ele>
+        <time>2026-12-26T19:12:59.016Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:12:59.016Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.77</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882220414" lon="-90.5505154179">
+        <ele>1492.54</ele>
+        <time>2026-12-26T19:13:04.016Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:13:04.016Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.24</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881997608" lon="-90.5504937470">
+        <ele>1492.93</ele>
+        <time>2026-12-26T19:13:09.016Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:13:09.016Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.56</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881898933" lon="-90.5504720019">
+        <ele>1492.69</ele>
+        <time>2026-12-26T19:13:14.016Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:13:14.016Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.63</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881818299" lon="-90.5504292329">
+        <ele>1492.71</ele>
+        <time>2026-12-26T19:13:19.016Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:13:19.016Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.76</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881823531" lon="-90.5504028941">
+        <ele>1491.82</ele>
+        <time>2026-12-26T19:13:24.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:13:24.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.08</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881787833" lon="-90.5503602344">
+        <ele>1492.11</ele>
+        <time>2026-12-26T19:13:29.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:13:29.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.22</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881995333" lon="-90.5503308091">
+        <ele>1492.03</ele>
+        <time>2026-12-26T19:13:34.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:13:34.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.07</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882587097" lon="-90.5503194987">
+        <ele>1492.43</ele>
+        <time>2026-12-26T19:13:39.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:13:39.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.55</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883141614" lon="-90.5503038728">
+        <ele>1492.74</ele>
+        <time>2026-12-26T19:13:44.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:13:44.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.77</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883518776" lon="-90.5502868053">
+        <ele>1492.26</ele>
+        <time>2026-12-26T19:13:49.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:13:49.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.05</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883562269" lon="-90.5502884322">
+        <ele>1492.36</ele>
+        <time>2026-12-26T19:13:54.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:13:54.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.38</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883529146" lon="-90.5502967574">
+        <ele>1492.52</ele>
+        <time>2026-12-26T19:13:59.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:13:59.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.30</yoshigps:horizontal>
+            <yoshigps:vertical>3.05</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883591041" lon="-90.5502990162">
+        <ele>1492.39</ele>
+        <time>2026-12-26T19:14:04.018Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:14:04.018Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.43</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883565745" lon="-90.5502788856">
+        <ele>1492.50</ele>
+        <time>2026-12-26T19:14:09.018Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:14:09.018Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.20</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883504504" lon="-90.5502463993">
+        <ele>1492.28</ele>
+        <time>2026-12-26T19:14:14.018Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:14:14.018Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.05</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883483300" lon="-90.5502083064">
+        <ele>1492.30</ele>
+        <time>2026-12-26T19:14:19.018Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:14:19.018Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.59</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883465242" lon="-90.5501657999">
+        <ele>1492.57</ele>
+        <time>2026-12-26T19:14:24.018Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:14:24.018Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.35</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883404136" lon="-90.5501271913">
+        <ele>1492.31</ele>
+        <time>2026-12-26T19:14:29.018Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:14:29.018Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.20</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883385354" lon="-90.5500823951">
+        <ele>1492.70</ele>
+        <time>2026-12-26T19:14:34.018Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:14:34.018Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.05</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883277704" lon="-90.5500478605">
+        <ele>1492.82</ele>
+        <time>2026-12-26T19:14:39.019Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:14:39.019Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.05</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883146323" lon="-90.5500110742">
+        <ele>1492.87</ele>
+        <time>2026-12-26T19:14:44.019Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:14:44.019Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.15</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882934774" lon="-90.5499616211">
+        <ele>1492.58</ele>
+        <time>2026-12-26T19:14:49.019Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:14:49.019Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.25</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882866174" lon="-90.5499281994">
+        <ele>1493.29</ele>
+        <time>2026-12-26T19:14:54.019Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:14:54.019Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.14</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882858728" lon="-90.5499097701">
+        <ele>1492.03</ele>
+        <time>2026-12-26T19:14:59.019Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:14:59.019Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.19</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882560960" lon="-90.5499136386">
+        <ele>1491.52</ele>
+        <time>2026-12-26T19:15:04.019Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:15:04.019Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.12</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882765405" lon="-90.5498854048">
+        <ele>1492.58</ele>
+        <time>2026-12-26T19:15:09.019Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:15:09.019Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.82</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883102088" lon="-90.5498883086">
+        <ele>1491.90</ele>
+        <time>2026-12-26T19:15:14.020Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:15:14.020Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.72</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883076074" lon="-90.5498585778">
+        <ele>1492.81</ele>
+        <time>2026-12-26T19:15:19.020Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:15:19.020Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.99</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882940630" lon="-90.5498343685">
+        <ele>1492.09</ele>
+        <time>2026-12-26T19:15:24.020Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:15:24.020Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.00</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882789356" lon="-90.5497968478">
+        <ele>1492.07</ele>
+        <time>2026-12-26T19:15:29.020Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:15:29.020Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.36</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882640776" lon="-90.5497587451">
+        <ele>1492.53</ele>
+        <time>2026-12-26T19:15:34.020Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:15:34.020Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.30</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882537855" lon="-90.5497194604">
+        <ele>1492.08</ele>
+        <time>2026-12-26T19:15:39.020Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:15:39.020Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.11</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882352161" lon="-90.5496671190">
+        <ele>1491.79</ele>
+        <time>2026-12-26T19:15:44.020Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:15:44.020Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.46</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882165297" lon="-90.5496287069">
+        <ele>1492.00</ele>
+        <time>2026-12-26T19:15:49.021Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:15:49.021Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.78</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881989724" lon="-90.5495825501">
+        <ele>1492.09</ele>
+        <time>2026-12-26T19:15:54.021Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:15:54.021Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.93</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881846847" lon="-90.5495459459">
+        <ele>1492.28</ele>
+        <time>2026-12-26T19:15:59.021Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:15:59.021Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.24</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881707695" lon="-90.5495025494">
+        <ele>1492.39</ele>
+        <time>2026-12-26T19:16:04.021Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:16:04.021Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>2.85</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881717763" lon="-90.5494722692">
+        <ele>1492.77</ele>
+        <time>2026-12-26T19:16:09.021Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:16:09.021Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.85</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881640917" lon="-90.5494379095">
+        <ele>1492.16</ele>
+        <time>2026-12-26T19:16:14.021Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:16:14.021Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.75</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881569155" lon="-90.5494076107">
+        <ele>1491.63</ele>
+        <time>2026-12-26T19:16:19.021Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:16:19.021Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.99</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881654698" lon="-90.5493712553">
+        <ele>1492.02</ele>
+        <time>2026-12-26T19:16:24.022Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:16:24.022Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.86</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881746926" lon="-90.5493441855">
+        <ele>1492.02</ele>
+        <time>2026-12-26T19:16:29.022Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:16:29.022Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.68</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881692070" lon="-90.5493020953">
+        <ele>1491.52</ele>
+        <time>2026-12-26T19:16:34.022Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:16:34.022Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.36</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881713083" lon="-90.5492728738">
+        <ele>1491.33</ele>
+        <time>2026-12-26T19:16:39.022Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:16:39.022Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.21</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881664488" lon="-90.5492374417">
+        <ele>1491.29</ele>
+        <time>2026-12-26T19:16:44.022Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:16:44.022Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.82</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881521626" lon="-90.5492026246">
+        <ele>1491.56</ele>
+        <time>2026-12-26T19:16:49.022Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:16:49.022Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.10</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881545001" lon="-90.5491713842">
+        <ele>1490.48</ele>
+        <time>2026-12-26T19:16:54.022Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:16:54.022Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.97</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881421652" lon="-90.5491421167">
+        <ele>1491.20</ele>
+        <time>2026-12-26T19:16:59.022Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:16:59.022Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.72</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881345540" lon="-90.5491066786">
+        <ele>1490.78</ele>
+        <time>2026-12-26T19:17:04.023Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:17:04.023Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.25</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881286611" lon="-90.5490867634">
+        <ele>1490.30</ele>
+        <time>2026-12-26T19:17:09.023Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:17:09.023Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.18</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881235557" lon="-90.5490479728">
+        <ele>1489.76</ele>
+        <time>2026-12-26T19:17:14.023Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:17:14.023Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.80</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881284990" lon="-90.5490071165">
+        <ele>1489.61</ele>
+        <time>2026-12-26T19:17:19.023Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:17:19.023Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.94</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881280067" lon="-90.5489788769">
+        <ele>1490.18</ele>
+        <time>2026-12-26T19:17:24.023Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:17:24.023Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.35</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881338219" lon="-90.5489431538">
+        <ele>1490.30</ele>
+        <time>2026-12-26T19:17:29.023Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:17:29.023Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.77</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881417248" lon="-90.5489017821">
+        <ele>1490.32</ele>
+        <time>2026-12-26T19:17:34.023Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:17:34.023Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.95</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881706664" lon="-90.5488546640">
+        <ele>1490.13</ele>
+        <time>2026-12-26T19:17:39.024Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:17:39.024Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.12</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881894562" lon="-90.5488273641">
+        <ele>1490.01</ele>
+        <time>2026-12-26T19:17:44.024Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:17:44.024Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.01</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5881996277" lon="-90.5487948385">
+        <ele>1489.91</ele>
+        <time>2026-12-26T19:17:49.024Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:17:49.024Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.56</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882016913" lon="-90.5487365571">
+        <ele>1489.39</ele>
+        <time>2026-12-26T19:17:54.024Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:17:54.024Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.69</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882305008" lon="-90.5487033999">
+        <ele>1489.56</ele>
+        <time>2026-12-26T19:17:59.024Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:17:59.024Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.93</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882541101" lon="-90.5486579186">
+        <ele>1490.19</ele>
+        <time>2026-12-26T19:18:04.024Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:18:04.024Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.02</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882675381" lon="-90.5486159584">
+        <ele>1489.82</ele>
+        <time>2026-12-26T19:18:09.024Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:18:09.024Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.84</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882847044" lon="-90.5485905154">
+        <ele>1489.63</ele>
+        <time>2026-12-26T19:18:14.025Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:18:14.025Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.00</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5882986358" lon="-90.5485439351">
+        <ele>1489.24</ele>
+        <time>2026-12-26T19:18:19.025Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:18:19.025Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.79</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883231916" lon="-90.5484982656">
+        <ele>1489.99</ele>
+        <time>2026-12-26T19:18:24.025Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:18:24.025Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.86</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883536357" lon="-90.5484565748">
+        <ele>1490.17</ele>
+        <time>2026-12-26T19:18:29.025Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:18:29.025Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.54</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883762097" lon="-90.5484139566">
+        <ele>1490.51</ele>
+        <time>2026-12-26T19:18:34.025Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:18:34.025Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.53</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883886762" lon="-90.5483751764">
+        <ele>1490.04</ele>
+        <time>2026-12-26T19:18:39.025Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:18:39.025Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.29</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883937844" lon="-90.5483450794">
+        <ele>1489.61</ele>
+        <time>2026-12-26T19:18:44.025Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:18:44.025Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.47</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883943954" lon="-90.5483016244">
+        <ele>1489.82</ele>
+        <time>2026-12-26T19:18:49.026Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:18:49.026Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.88</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883905840" lon="-90.5482692116">
+        <ele>1489.71</ele>
+        <time>2026-12-26T19:18:54.026Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:18:54.026Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.95</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5883973177" lon="-90.5482348347">
+        <ele>1488.89</ele>
+        <time>2026-12-26T19:18:59.026Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:18:59.026Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.97</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884099542" lon="-90.5481983833">
+        <ele>1488.98</ele>
+        <time>2026-12-26T19:19:04.026Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:19:04.026Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.20</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884294697" lon="-90.5481607584">
+        <ele>1488.82</ele>
+        <time>2026-12-26T19:19:09.026Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:19:09.026Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.01</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884363466" lon="-90.5481256497">
+        <ele>1488.99</ele>
+        <time>2026-12-26T19:19:14.026Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:19:14.026Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.09</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884478311" lon="-90.5480871400">
+        <ele>1489.09</ele>
+        <time>2026-12-26T19:19:19.026Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:19:19.026Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.10</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884568568" lon="-90.5480406537">
+        <ele>1488.77</ele>
+        <time>2026-12-26T19:19:24.027Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:19:24.027Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.23</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884808966" lon="-90.5480133302">
+        <ele>1488.47</ele>
+        <time>2026-12-26T19:19:29.027Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:19:29.027Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.11</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885045924" lon="-90.5479761416">
+        <ele>1489.09</ele>
+        <time>2026-12-26T19:19:34.027Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:19:34.027Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.00</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885216298" lon="-90.5479538705">
+        <ele>1488.96</ele>
+        <time>2026-12-26T19:19:39.027Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:19:39.027Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.78</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885337683" lon="-90.5479261089">
+        <ele>1489.04</ele>
+        <time>2026-12-26T19:19:44.027Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:19:44.027Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.75</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885583614" lon="-90.5478995964">
+        <ele>1489.14</ele>
+        <time>2026-12-26T19:19:49.027Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:19:49.027Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.94</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885823216" lon="-90.5478658797">
+        <ele>1489.46</ele>
+        <time>2026-12-26T19:19:54.027Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:19:54.027Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.81</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5886025489" lon="-90.5478332359">
+        <ele>1489.64</ele>
+        <time>2026-12-26T19:19:59.028Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:19:59.028Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.77</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5886268706" lon="-90.5478089589">
+        <ele>1489.86</ele>
+        <time>2026-12-26T19:20:04.028Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:20:04.028Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.60</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5886395663" lon="-90.5477784676">
+        <ele>1490.04</ele>
+        <time>2026-12-26T19:20:09.028Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:20:09.028Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.53</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5886436331" lon="-90.5477479476">
+        <ele>1490.11</ele>
+        <time>2026-12-26T19:20:14.028Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:20:14.028Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.23</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5886406691" lon="-90.5477161294">
+        <ele>1489.64</ele>
+        <time>2026-12-26T19:20:19.028Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:20:19.028Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.27</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5886325761" lon="-90.5476772459">
+        <ele>1490.25</ele>
+        <time>2026-12-26T19:20:24.028Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:20:24.028Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.31</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5886333180" lon="-90.5476496481">
+        <ele>1490.50</ele>
+        <time>2026-12-26T19:20:29.028Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:20:29.028Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.28</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5886174212" lon="-90.5476160823">
+        <ele>1490.24</ele>
+        <time>2026-12-26T19:20:34.029Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:20:34.029Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.13</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5886087064" lon="-90.5475790454">
+        <ele>1490.26</ele>
+        <time>2026-12-26T19:20:39.029Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:20:39.029Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.29</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5886004622" lon="-90.5475465725">
+        <ele>1490.56</ele>
+        <time>2026-12-26T19:20:44.029Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:20:44.029Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.27</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885981457" lon="-90.5475068475">
+        <ele>1490.36</ele>
+        <time>2026-12-26T19:20:49.029Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:20:49.029Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.30</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885866922" lon="-90.5474685819">
+        <ele>1490.52</ele>
+        <time>2026-12-26T19:20:54.029Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:20:54.029Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.30</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885877583" lon="-90.5474385949">
+        <ele>1490.06</ele>
+        <time>2026-12-26T19:20:59.029Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:20:59.029Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.14</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885829613" lon="-90.5474014046">
+        <ele>1490.02</ele>
+        <time>2026-12-26T19:21:04.029Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:21:04.029Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.22</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885824167" lon="-90.5473663111">
+        <ele>1490.35</ele>
+        <time>2026-12-26T19:21:09.030Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:21:09.030Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.23</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885778490" lon="-90.5473295184">
+        <ele>1490.21</ele>
+        <time>2026-12-26T19:21:14.030Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:21:14.030Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.14</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885581176" lon="-90.5472898687">
+        <ele>1490.57</ele>
+        <time>2026-12-26T19:21:19.030Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:21:19.030Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.19</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885393762" lon="-90.5472602543">
+        <ele>1490.39</ele>
+        <time>2026-12-26T19:21:24.030Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:21:24.030Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.19</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885286552" lon="-90.5472231515">
+        <ele>1489.90</ele>
+        <time>2026-12-26T19:21:29.030Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:21:29.030Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.33</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885224670" lon="-90.5471756011">
+        <ele>1489.90</ele>
+        <time>2026-12-26T19:21:34.030Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:21:34.030Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.29</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885183792" lon="-90.5471329166">
+        <ele>1490.49</ele>
+        <time>2026-12-26T19:21:39.030Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:21:39.030Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.60</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885194474" lon="-90.5470992533">
+        <ele>1490.70</ele>
+        <time>2026-12-26T19:21:44.031Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:21:44.031Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.62</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885132165" lon="-90.5470663730">
+        <ele>1490.97</ele>
+        <time>2026-12-26T19:21:49.031Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:21:49.031Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.59</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885147103" lon="-90.5470309433">
+        <ele>1491.46</ele>
+        <time>2026-12-26T19:21:54.031Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:21:54.031Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.77</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885030727" lon="-90.5470051336">
+        <ele>1492.04</ele>
+        <time>2026-12-26T19:21:59.031Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:21:59.031Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.98</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884961089" lon="-90.5469688615">
+        <ele>1491.94</ele>
+        <time>2026-12-26T19:22:04.031Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:22:04.031Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.90</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885035626" lon="-90.5469232365">
+        <ele>1492.65</ele>
+        <time>2026-12-26T19:22:09.031Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:22:09.031Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.11</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884960112" lon="-90.5468832554">
+        <ele>1492.31</ele>
+        <time>2026-12-26T19:22:14.031Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:22:14.031Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.17</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885039070" lon="-90.5468439873">
+        <ele>1492.56</ele>
+        <time>2026-12-26T19:22:19.032Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:22:19.032Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.26</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884899161" lon="-90.5468065571">
+        <ele>1492.34</ele>
+        <time>2026-12-26T19:22:24.032Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:22:24.032Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.23</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884769640" lon="-90.5467820657">
+        <ele>1492.34</ele>
+        <time>2026-12-26T19:22:29.032Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:22:29.032Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.30</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884902617" lon="-90.5467517162">
+        <ele>1492.36</ele>
+        <time>2026-12-26T19:22:34.032Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:22:34.032Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.28</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884704566" lon="-90.5467108901">
+        <ele>1491.80</ele>
+        <time>2026-12-26T19:22:39.032Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:22:39.032Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.12</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884686124" lon="-90.5466749082">
+        <ele>1491.98</ele>
+        <time>2026-12-26T19:22:44.032Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:22:44.032Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.07</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884672966" lon="-90.5466244327">
+        <ele>1492.31</ele>
+        <time>2026-12-26T19:22:49.032Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:22:49.032Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.85</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884599566" lon="-90.5465846302">
+        <ele>1493.21</ele>
+        <time>2026-12-26T19:22:54.032Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:22:54.032Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.15</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884725932" lon="-90.5465482566">
+        <ele>1493.29</ele>
+        <time>2026-12-26T19:22:59.033Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:22:59.033Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.37</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884789350" lon="-90.5465102256">
+        <ele>1493.90</ele>
+        <time>2026-12-26T19:23:04.033Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:23:04.033Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.42</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884794208" lon="-90.5464856953">
+        <ele>1494.01</ele>
+        <time>2026-12-26T19:23:09.033Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:23:09.033Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.39</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884765497" lon="-90.5464506031">
+        <ele>1493.96</ele>
+        <time>2026-12-26T19:23:14.033Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:23:14.033Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.33</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884837593" lon="-90.5464117458">
+        <ele>1494.26</ele>
+        <time>2026-12-26T19:23:19.033Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:23:19.033Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.16</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884835784" lon="-90.5463816331">
+        <ele>1494.93</ele>
+        <time>2026-12-26T19:23:24.033Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:23:24.033Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.12</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884795521" lon="-90.5463529214">
+        <ele>1494.38</ele>
+        <time>2026-12-26T19:23:29.033Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:23:29.033Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.13</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884472134" lon="-90.5463086112">
+        <ele>1494.52</ele>
+        <time>2026-12-26T19:23:35.016Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:23:35.016Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.23</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884338642" lon="-90.5462627770">
+        <ele>1494.58</ele>
+        <time>2026-12-26T19:23:40.016Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:23:40.016Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.36</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884305685" lon="-90.5462189090">
+        <ele>1494.88</ele>
+        <time>2026-12-26T19:23:45.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:23:45.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.46</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884205905" lon="-90.5461896110">
+        <ele>1494.84</ele>
+        <time>2026-12-26T19:23:50.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:23:50.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.86</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884176792" lon="-90.5461593684">
+        <ele>1494.67</ele>
+        <time>2026-12-26T19:23:55.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:23:55.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.27</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884149930" lon="-90.5461190463">
+        <ele>1494.86</ele>
+        <time>2026-12-26T19:24:00.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:24:00.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.56</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884070568" lon="-90.5460847152">
+        <ele>1494.97</ele>
+        <time>2026-12-26T19:24:05.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:24:05.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.61</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884053144" lon="-90.5460517993">
+        <ele>1494.49</ele>
+        <time>2026-12-26T19:24:10.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:24:10.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.62</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884077893" lon="-90.5460068881">
+        <ele>1494.76</ele>
+        <time>2026-12-26T19:24:15.017Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:24:15.017Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.67</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884052071" lon="-90.5459700852">
+        <ele>1495.00</ele>
+        <time>2026-12-26T19:24:21.014Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:24:21.014Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.40</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884041752" lon="-90.5459181107">
+        <ele>1494.67</ele>
+        <time>2026-12-26T19:24:26.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:24:26.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.38</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884406187" lon="-90.5459088514">
+        <ele>1495.04</ele>
+        <time>2026-12-26T19:24:32.014Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:24:32.014Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.06</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884868114" lon="-90.5458870794">
+        <ele>1494.45</ele>
+        <time>2026-12-26T19:24:37.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:24:37.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.33</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885083128" lon="-90.5458746350">
+        <ele>1494.59</ele>
+        <time>2026-12-26T19:24:42.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:24:42.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.55</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885078310" lon="-90.5458386754">
+        <ele>1494.80</ele>
+        <time>2026-12-26T19:24:47.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:24:47.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>3.41</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885124953" lon="-90.5458118593">
+        <ele>1495.80</ele>
+        <time>2026-12-26T19:24:52.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:24:52.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.32</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5885073280" lon="-90.5457890982">
+        <ele>1494.31</ele>
+        <time>2026-12-26T19:24:57.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:24:57.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>4.53</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884895999" lon="-90.5457450875">
+        <ele>1494.78</ele>
+        <time>2026-12-26T19:25:02.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:25:02.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>5.60</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884630128" lon="-90.5456968271">
+        <ele>1495.17</ele>
+        <time>2026-12-26T19:25:07.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:25:07.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.51</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884514570" lon="-90.5456756248">
+        <ele>1495.03</ele>
+        <time>2026-12-26T19:25:12.015Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:25:12.015Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.38</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884505302" lon="-90.5456818964">
+        <ele>1495.31</ele>
+        <time>2026-12-26T19:25:17.016Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:25:17.016Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.52</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884503197" lon="-90.5456410472">
+        <ele>1495.32</ele>
+        <time>2026-12-26T19:25:22.016Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:25:22.016Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.31</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+      <trkpt lat="14.5884353327" lon="-90.5456137110">
+        <ele>1495.27</ele>
+        <time>2026-12-26T19:25:27.016Z</time>
+        <extensions>
+          <yoshigps:recording kind="normal" measuredAt="2026-12-26T19:25:27.016Z" />
+          <yoshigps:accuracy>
+            <yoshigps:horizontal>6.19</yoshigps:horizontal>
+            <yoshigps:vertical>3.00</yoshigps:vertical>
+          </yoshigps:accuracy>
+        </extensions>
+      </trkpt>
+    </trkseg>
+  </trk>
+</gpx>
