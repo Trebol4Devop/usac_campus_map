@@ -319,5 +319,73 @@ void main() {
       );
       expect(closedRoute, isNull);
     });
+
+    test('RouteEngine caps synthetic _origin connector for off-campus coordinates (>250m)', () {
+      final repo = CampusDataRepository()
+        ..loadFromJson(
+          boundaryJson: {'type': 'FeatureCollection', 'features': []},
+          buildingsJson: {
+            'type': 'FeatureCollection',
+            'features': [
+              {
+                'type': 'Feature',
+                'properties': {
+                  'id': 'b1',
+                  'name': 'Edificio B1',
+                  'code': 'B1',
+                  'category': 'faculty',
+                  'floors_count': 1,
+                  'entrances': [
+                    {
+                      'id': 'b1-e0',
+                      'name': 'Principal',
+                      'lat': 14.5875,
+                      'lng': -90.5530,
+                      'nearest_node_id': 'n2',
+                    },
+                  ],
+                },
+                'geometry': {
+                  'type': 'Polygon',
+                  'coordinates': [
+                    [
+                      [-90.5532, 14.5877],
+                      [-90.5528, 14.5877],
+                      [-90.5528, 14.5873],
+                      [-90.5532, 14.5873],
+                      [-90.5532, 14.5877],
+                    ]
+                  ],
+                },
+              },
+            ],
+          },
+          graphJson: {
+            'nodes': [
+              {'id': 'n1', 'lat': 14.5868, 'lng': -90.5518},
+              {'id': 'n2', 'lat': 14.5875, 'lng': -90.5530},
+            ],
+            'edges': [
+              {
+                'source': 'n1',
+                'target': 'n2',
+                'weight': 150.0,
+                'type': 'walkway',
+              },
+            ],
+          },
+          poisJson: {'buildings': []},
+        );
+
+      final engine = RouteEngine(repository: repo);
+      final route = engine.findRoute(
+        origin: const LatLng(14.6349, -90.5069), // ~6.8 km outside campus
+        destinationId: 'b1',
+      );
+
+      expect(route, isNotNull);
+      expect(route!.nodes.first.id, isNot(equals('_origin')));
+      expect(route.totalDistance, lessThan(200.0));
+    });
   });
 }

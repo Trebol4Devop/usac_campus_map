@@ -193,7 +193,7 @@ class RouteEngine {
         mode == NavigationMode.vehicle ? 'roadway' : 'walkway';
 
     final originGap = DistanceCalculator.haversineDistance(origin, points.first);
-    if (originGap > 2.0) {
+    if (originGap > 2.0 && originGap <= 250.0) {
       final originNode = CampusNode(id: '_origin', location: origin);
       edges.insert(
         0,
