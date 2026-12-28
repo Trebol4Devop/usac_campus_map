@@ -75,7 +75,7 @@ class CampusCollapsedSideRail extends StatelessWidget {
                 const SizedBox(height: 6.0),
               ],
               _RailIconButton(
-                icon: CampusUiIcons.settings,
+                icon: CampusUiIcons.sliders,
                 tooltip: 'Configuración',
                 radius: radius,
                 theme: theme,
@@ -219,149 +219,134 @@ class CampusSidePanel extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(
-              height: 48.0,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Campus USAC',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.titleTextStyle.copyWith(fontSize: 14.5),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12.0, 10.0, 12.0, 8.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      height: 38.0,
+                      decoration: BoxDecoration(
+                        color: theme.surfaceMutedColor,
+                        borderRadius: BorderRadius.circular(radius),
+                      ),
+                      child: Row(
+                        children: [
+                          const SizedBox(width: 10.0),
+                          Icon(
+                            CampusUiIcons.search,
+                            size: 16.0,
+                            color: theme.textSecondaryColor,
+                          ),
+                          const SizedBox(width: 8.0),
+                          Expanded(
+                            child: TextField(
+                              controller: searchController,
+                              focusNode: searchFocusNode,
+                              textInputAction: TextInputAction.search,
+                              style: TextStyle(
+                                fontSize: 13.0,
+                                color: theme.textPrimaryColor,
+                              ),
+                              onChanged: onQueryChanged,
+                              decoration: InputDecoration(
+                                hintText: 'Buscar...',
+                                hintStyle: theme.subtitleTextStyle
+                                    .copyWith(fontSize: 13.0),
+                                border: InputBorder.none,
+                                isDense: true,
+                              ),
+                            ),
+                          ),
+                          if (hasQuery)
+                            IconButton(
+                              visualDensity: VisualDensity.compact,
+                              tooltip: 'Limpiar',
+                              icon: Icon(
+                                CampusUiIcons.close,
+                                size: 15.0,
+                                color: theme.textSecondaryColor,
+                              ),
+                              onPressed: onClearSearch,
+                            ),
+                        ],
                       ),
                     ),
-                    if (onToggleDarkMode != null)
-                      Material(
-                        color: Colors.transparent,
+                  ),
+                  if (onToggleDarkMode != null) ...[
+                    const SizedBox(width: 4.0),
+                    Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(radius),
+                      child: InkWell(
+                        onTap: onToggleDarkMode,
+                        borderRadius: BorderRadius.circular(radius),
+                        child: SizedBox(
+                          width: 32.0,
+                          height: 32.0,
+                          child: Icon(
+                            theme.isDark
+                                ? CampusUiIcons.sun
+                                : CampusUiIcons.moon,
+                            size: 18.0,
+                            color: theme.textSecondaryColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (onOpenSettingsTap != null) ...[
+                    const SizedBox(width: 2.0),
+                    Tooltip(
+                      message: 'Configuración',
+                      child: Material(
+                        color: isSettingsOpen
+                            ? theme.surfaceMutedColor
+                            : Colors.transparent,
                         borderRadius: BorderRadius.circular(radius),
                         child: InkWell(
-                          onTap: onToggleDarkMode,
+                          onTap: onOpenSettingsTap,
                           borderRadius: BorderRadius.circular(radius),
                           child: SizedBox(
                             width: 32.0,
                             height: 32.0,
                             child: Icon(
-                              theme.isDark
-                                  ? CampusUiIcons.sun
-                                  : CampusUiIcons.moon,
+                              CampusUiIcons.sliders,
+                              size: 18.0,
+                              color: isSettingsOpen
+                                  ? theme.textPrimaryColor
+                                  : theme.textSecondaryColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (onCollapse != null) ...[
+                    const SizedBox(width: 2.0),
+                    Tooltip(
+                      message: 'Contraer panel',
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(radius),
+                        child: InkWell(
+                          onTap: onCollapse,
+                          borderRadius: BorderRadius.circular(radius),
+                          child: SizedBox(
+                            width: 32.0,
+                            height: 32.0,
+                            child: Icon(
+                              CampusUiIcons.sidebar,
                               size: 18.0,
                               color: theme.textSecondaryColor,
                             ),
                           ),
                         ),
                       ),
-                    if (onOpenSettingsTap != null) ...[
-                      if (onToggleDarkMode != null) const SizedBox(width: 2.0),
-                      Tooltip(
-                        message: 'Configuración',
-                        child: Material(
-                          color: isSettingsOpen
-                              ? theme.surfaceMutedColor
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(radius),
-                          child: InkWell(
-                            onTap: onOpenSettingsTap,
-                            borderRadius: BorderRadius.circular(radius),
-                            child: SizedBox(
-                              width: 32.0,
-                              height: 32.0,
-                              child: Icon(
-                                CampusUiIcons.settings,
-                                size: 18.0,
-                                color: isSettingsOpen
-                                    ? theme.textPrimaryColor
-                                    : theme.textSecondaryColor,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (onCollapse != null) ...[
-                      if (onToggleDarkMode != null || onOpenSettingsTap != null)
-                        const SizedBox(width: 2.0),
-                      Tooltip(
-                        message: 'Contraer panel',
-                        child: Material(
-                          color: Colors.transparent,
-                          borderRadius: BorderRadius.circular(radius),
-                          child: InkWell(
-                            onTap: onCollapse,
-                            borderRadius: BorderRadius.circular(radius),
-                            child: SizedBox(
-                              width: 32.0,
-                              height: 32.0,
-                              child: Icon(
-                                CampusUiIcons.sidebar,
-                                size: 18.0,
-                                color: theme.textSecondaryColor,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12.0, 0.0, 12.0, 10.0),
-              child: Container(
-                height: 38.0,
-                decoration: BoxDecoration(
-                  color: theme.surfaceMutedColor,
-                  borderRadius: BorderRadius.circular(radius),
-                ),
-                child: Row(
-                  children: [
-                    const SizedBox(width: 10.0),
-                    Icon(
-                      CampusUiIcons.search,
-                      size: 16.0,
-                      color: theme.textSecondaryColor,
                     ),
-                    const SizedBox(width: 8.0),
-                    Expanded(
-                      child: TextField(
-                        controller: searchController,
-                        focusNode: searchFocusNode,
-                        textInputAction: TextInputAction.search,
-                        style: TextStyle(
-                          fontSize: 13.0,
-                          color: theme.textPrimaryColor,
-                        ),
-                        onChanged: onQueryChanged,
-                        decoration: InputDecoration(
-                          hintText: 'Buscar...',
-                          hintStyle:
-                              theme.subtitleTextStyle.copyWith(fontSize: 13.0),
-                          border: InputBorder.none,
-                          isDense: true,
-                        ),
-                      ),
-                    ),
-                    if (hasQuery)
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        tooltip: 'Limpiar',
-                        icon: Icon(
-                          CampusUiIcons.close,
-                          size: 15.0,
-                          color: theme.textSecondaryColor,
-                        ),
-                        onPressed: onClearSearch,
-                      ),
                   ],
-                ),
+                ],
               ),
-            ),
-            Divider(
-              height: 1.0,
-              color: theme.borderColor.withValues(alpha: 0.6),
             ),
             Expanded(
               child: hasQuery
@@ -446,7 +431,6 @@ class CampusSidePanel extends StatelessWidget {
           controller.selectedBuilding?.name ??
           'Destino',
     );
-    final alternatives = controller.alternativeRoutes;
     final radius = theme.controlBorderRadius;
 
     return Column(
@@ -519,98 +503,59 @@ class CampusSidePanel extends StatelessWidget {
                 onModeSelected: onModeSelected,
                 hasCoveredPaths: controller.hasCoveredPaths,
               ),
-              if (alternatives.length > 1) ...[
-                const SizedBox(height: 10.0),
-                Wrap(
-                  spacing: 6.0,
-                  runSpacing: 6.0,
-                  children: alternatives.map((alt) {
-                    final isSelected =
-                        identical(controller.currentRoute, alt) ||
-                            controller.currentRoute?.mode == alt.mode;
-                    final label = switch (alt.mode) {
-                      NavigationMode.pedestrian => 'Peatonal',
-                      NavigationMode.accessible => 'Accesible',
-                      NavigationMode.covered => 'Techada',
-                      NavigationMode.vehicle => 'Vehicular',
-                    };
-                    final mins = alt.estimatedTimeMinutes.ceil();
-                    return InkWell(
-                      onTap: () => controller.selectAlternativeRoute(alt),
-                      borderRadius: BorderRadius.circular(radius),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9.0,
-                          vertical: 6.0,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? theme.primaryColor
-                              : theme.surfaceMutedColor,
-                          borderRadius: BorderRadius.circular(radius),
-                        ),
-                        child: Text(
-                          '$label · $mins min · ${alt.totalDistance.round()} m',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: isSelected
-                                ? theme.onPrimaryColor
-                                : theme.textPrimaryColor,
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ],
             ],
           ),
         ),
-        Divider(height: 1.0, color: theme.borderColor.withValues(alpha: 0.6)),
-        Expanded(
-          child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 6.0, vertical: 6.0),
-            itemCount: route.steps.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 2.0),
-            itemBuilder: (_, index) {
-              final step = route.steps[index];
-              final isCurrent = tracking?.currentStepIndex == index;
-              final stepIcon = switch (step.type) {
-                'stairs' => CampusUiIcons.stairs,
-                'covered' => CampusUiIcons.covered,
-                'roadway' => CampusUiIcons.vehicle,
-                'arrive' => CampusUiIcons.arrive,
-                _ => CampusUiIcons.walk,
-              };
-              return ListTile(
-                dense: true,
-                shape: RoundedRectangleBorder(
+        Builder(
+          builder: (context) {
+            final activeStep = tracking?.currentStep ??
+                (route.steps.isNotEmpty ? route.steps.first : null);
+            final instruction = tracking?.hasArrived == true
+                ? 'Ha llegado a su destino'
+                : (tracking?.isOffRoute == true
+                    ? 'Fuera de ruta. Recalculando...'
+                    : (activeStep?.instruction ?? 'Siga la ruta trazada'));
+            final showStepDistance = activeStep != null &&
+                activeStep.distance > 0 &&
+                tracking?.hasArrived != true &&
+                tracking?.isOffRoute != true;
+
+            return Padding(
+              padding: const EdgeInsets.fromLTRB(12.0, 2.0, 12.0, 12.0),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14.0,
+                  vertical: 12.0,
+                ),
+                decoration: BoxDecoration(
+                  color: theme.surfaceMutedColor,
                   borderRadius: BorderRadius.circular(radius),
                 ),
-                selected: isCurrent,
-                selectedTileColor:
-                    theme.primaryColor.withValues(alpha: 0.08),
-                leading: Icon(
-                  stepIcon,
-                  size: 17.0,
-                  color: isCurrent
-                      ? theme.primaryColor
-                      : theme.textSecondaryColor,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        stripCampusParenthetical(instruction),
+                        style: theme.cardTitleTextStyle.copyWith(
+                          fontSize: 13.5,
+                        ),
+                      ),
+                    ),
+                    if (showStepDistance) ...[
+                      const SizedBox(width: 10.0),
+                      Text(
+                        '${activeStep.distance.toStringAsFixed(0)} m',
+                        style: theme.subtitleTextStyle.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: theme.textPrimaryColor,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
-                title: Text(
-                  stripCampusParenthetical(step.instruction),
-                  style: theme.cardTitleTextStyle,
-                ),
-                subtitle: Text(
-                  step.distance > 0
-                      ? '${step.distance.toStringAsFixed(0)} m'
-                      : 'Llegada',
-                  style: theme.subtitleTextStyle,
-                ),
-              );
-            },
-          ),
+              ),
+            );
+          },
         ),
       ],
     );
@@ -620,51 +565,20 @@ class CampusSidePanel extends StatelessWidget {
     required dynamic selectedBuilding,
     required dynamic selectedPoi,
   }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12.0, 8.0, 12.0, 0.0),
-          child: Align(
-            alignment: Alignment.centerLeft,
-            child: Semantics(
-              button: true,
-              label: 'Volver',
-              child: MouseRegion(
-                cursor: SystemMouseCursors.click,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: onClearSelectionAndFilters,
-                  child: Padding(
-                    padding: const EdgeInsets.all(4.0),
-                    child: Icon(
-                      CampusUiIcons.caretLeft,
-                      size: 18.0,
-                      color: theme.textPrimaryColor,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          child: PoiDetailSheet(
-            embedded: true,
-            building: controller.selectedBuilding,
-            poi: controller.selectedPoi,
-            currentFloor: controller.selectedFloor,
-            userLocation: controller.userLocation,
-            theme: theme,
-            communityRepository: controller.communityRepository,
-            footer: detailFooter,
-            hasCoveredPaths: controller.hasCoveredPaths,
-            onFloorSelected: controller.selectFloor,
-            onNavigate: onNavigate,
-            onNavigateWithCustomOrigin: onNavigateWithCustomOrigin,
-          ),
-        ),
-      ],
+    return PoiDetailSheet(
+      embedded: true,
+      building: controller.selectedBuilding,
+      poi: controller.selectedPoi,
+      currentFloor: controller.selectedFloor,
+      userLocation: controller.userLocation,
+      theme: theme,
+      communityRepository: controller.communityRepository,
+      footer: detailFooter,
+      hasCoveredPaths: controller.hasCoveredPaths,
+      onFloorSelected: controller.selectFloor,
+      onNavigate: onNavigate,
+      onNavigateWithCustomOrigin: onNavigateWithCustomOrigin,
+      onClose: onClearSelectionAndFilters,
     );
   }
 
@@ -683,10 +597,10 @@ class CampusSidePanel extends StatelessWidget {
               final active = activeCategory?.id == cat.id;
               return Material(
                 color: active ? theme.chipActiveColor : theme.chipInactiveColor,
-                borderRadius: BorderRadius.circular(radius),
+                borderRadius: BorderRadius.circular(20.0),
                 child: InkWell(
                   onTap: () => onCategorySelected(active ? null : cat),
-                  borderRadius: BorderRadius.circular(radius),
+                  borderRadius: BorderRadius.circular(20.0),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10.0,
@@ -719,47 +633,6 @@ class CampusSidePanel extends StatelessWidget {
                 ),
               );
             }).toList(),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12.0, 6.0, 12.0, 4.0),
-          child: Row(
-            children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        headerTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.titleTextStyle.copyWith(fontSize: 13.5),
-                      ),
-                    ),
-                    const SizedBox(width: 6.0),
-                    Text(
-                      '${filteredPlaces.length}',
-                      style: theme.subtitleTextStyle.copyWith(
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (hasSelectionOrFilter)
-                TextButton(
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    foregroundColor: theme.primaryColor,
-                  ),
-                  onPressed: onClearSelectionAndFilters,
-                  child: const Text(
-                    'Limpiar',
-                    style:
-                        TextStyle(fontSize: 12.0, fontWeight: FontWeight.w700),
-                  ),
-                ),
-            ],
           ),
         ),
         Expanded(
@@ -799,13 +672,25 @@ class CampusSidePanel extends StatelessWidget {
                     final subtitle = _subtitleFor(item, avgRating, totalReviews);
                     return ListTile(
                       dense: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10.0,
+                        vertical: 2.0,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(radius),
                       ),
-                      leading: Icon(
-                        CampusUiIcons.categoryIcon(item.category),
-                        size: 18.0,
-                        color: theme.textSecondaryColor,
+                      leading: Container(
+                        width: 32.0,
+                        height: 32.0,
+                        decoration: BoxDecoration(
+                          color: theme.surfaceMutedColor,
+                          borderRadius: BorderRadius.circular(10.0),
+                        ),
+                        child: Icon(
+                          CampusUiIcons.categoryIcon(item.category),
+                          size: 16.0,
+                          color: theme.textSecondaryColor,
+                        ),
                       ),
                       title: Text(
                         stripCampusParenthetical(item.name),
@@ -836,14 +721,13 @@ class CampusSidePanel extends StatelessWidget {
     int totalReviews,
   ) {
     final parts = <String>[];
-    if (item.code.isNotEmpty) parts.add(item.code);
     if (item.distanceMeters != null) {
       parts.add('${item.distanceMeters!.round()} m');
     } else if (item.building != null && item.building!.floorsCount > 1) {
       parts.add('${item.building!.floorsCount} niveles');
     }
     if (totalReviews > 0) {
-      parts.add('${avgRating.toStringAsFixed(1)}★');
+      parts.add(avgRating.toStringAsFixed(1));
     }
     return parts.join(' · ');
   }
