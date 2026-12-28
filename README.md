@@ -64,7 +64,6 @@ Para solucionar esto, `usac_campus_map` empaqueta la cartografia vectorial, la t
 
 La libreria sigue una arquitectura en capas con separacion estricta de responsabilidades:
 
-```drawio
 ```mermaid
 flowchart TD
     subgraph ClientLayer["1. Capa de Aplicacion Cliente"]
@@ -141,8 +140,6 @@ flowchart TD
     RouteEngine --> RouteModel
     RouteEngine --> ModeEnum
 ```
-
-```
 ---
 
 ## Diagramas de Flujo y Secuencia
@@ -151,7 +148,6 @@ flowchart TD
 
 Muestra la secuencia de deserializacion de archivos GeoJSON/JSON locales y construccion de los indices espaciales y de busqueda en memoria:
 
-```drawio
 ```mermaid
 sequenceDiagram
     autonumber
@@ -192,15 +188,12 @@ sequenceDiagram
     UI->>Ctrl: Suscribirse a cambios de estado
     Ctrl-->>UI: Estado inicial (edificios cargados, camara centrada en USAC)
 ```
-
-```
 ---
 
 ### Flujo 2: Busqueda Difusa e Indexacion
 
 Describe como las consultas del usuario son procesadas contra el catalogo de edificios y puntos de interes:
 
-```drawio
 ```mermaid
 sequenceDiagram
     autonumber
@@ -230,15 +223,12 @@ sequenceDiagram
     Ctrl->>MapUI: Mover camara al centroide de T-3 con animacion
     Ctrl->>UI: Mostrar PoiDetailSheet con informacion de T-3
 ```
-
-```
 ---
 
 ### Flujo 3: Planificacion de Rutas Multi-modal (A*)
 
 Detalla el calculo de ruta minima utilizando el algoritmo A* con discriminacion por medio de transporte:
 
-```drawio
 ```mermaid
 sequenceDiagram
     autonumber
@@ -291,15 +281,12 @@ sequenceDiagram
     Ctrl->>UI: Desplegar TurnByTurnBanner con primera instruccion
     deactivate Ctrl
 ```
-
-```
 ---
 
 ### Flujo 4: Navegacion en Tiempo Real y Snap-to-Path
 
 Muestra el procesamiento de las actualizaciones satelitales del dispositivo y su proyeccion a la red geometrica:
 
-```drawio
 ```mermaid
 sequenceDiagram
     autonumber
@@ -334,15 +321,12 @@ sequenceDiagram
     end
     deactivate Ctrl
 ```
-
-```
 ---
 
 ### Flujo 5: Cartografia de Interiores (Indoor Mapping)
 
 Explica como se gestiona la conmutacion de niveles en edificios de multiples pisos:
 
-```drawio
 ```mermaid
 sequenceDiagram
     autonumber
@@ -371,15 +355,12 @@ sequenceDiagram
     Ctrl-->>Map: Redibujar capa interior con la distribucion del Nivel 2
     deactivate Ctrl
 ```
-
-```
 ---
 
 ## Diagrama de Clases y Dominio
 
 Estructura de entidades y tipos de datos del paquete:
 
-```drawio
 ```mermaid
 classDiagram
     class NavigationMode {
@@ -500,15 +481,12 @@ classDiagram
     RouteEngine --> CampusEdge
     RouteEngine --> CampusRoute
 ```
-
-```
 ---
 
 ## Maquina de Estados del Controlador
 
 El `UsacCampusMapController` gestiona el ciclo de vida del mapa y las transiciones entre modos de exploracion y navegacion:
 
-```drawio
 ```mermaid
 stateDiagram-v2
     [*] --> Idle : Datos cargados
@@ -547,8 +525,6 @@ stateDiagram-v2
     DestinationReached --> Idle : Finalizar viaje
     Navigating --> Idle : clearRoute()
     RouteReady --> Idle : clearRoute()
-```
-
 ```
 ---
 
