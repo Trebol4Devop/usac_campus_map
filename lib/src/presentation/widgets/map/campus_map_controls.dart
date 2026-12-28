@@ -62,8 +62,9 @@ class CampusMapControls extends StatelessWidget {
   final bool isLayersButtonHighlighted;
   final bool isCompassHeadingUp;
   final bool isSettingsHighlighted;
+  final bool showZoomControls;
   final double mapRotationDegrees;
-  final VoidCallback onLocationTap;
+  final VoidCallback? onLocationTap;
   final VoidCallback? onCompassTap;
   final VoidCallback? onToggleParkingLayer;
   final VoidCallback? onOpenLayersSheet;
@@ -80,8 +81,9 @@ class CampusMapControls extends StatelessWidget {
     this.isLayersButtonHighlighted = false,
     this.isCompassHeadingUp = false,
     this.isSettingsHighlighted = false,
+    this.showZoomControls = true,
     this.mapRotationDegrees = 0.0,
-    required this.onLocationTap,
+    this.onLocationTap,
     this.onCompassTap,
     this.onToggleParkingLayer,
     this.onOpenLayersSheet,
@@ -103,7 +105,7 @@ class CampusMapControls extends StatelessWidget {
       children: [
         if (onOpenSettingsTap != null) ...[
           CampusFloatingIconButton(
-            icon: CampusUiIcons.settings,
+            icon: CampusUiIcons.sliders,
             tooltip: 'Configuración',
             theme: theme,
             isHighlighted: isSettingsHighlighted,
@@ -111,12 +113,14 @@ class CampusMapControls extends StatelessWidget {
           ),
           const SizedBox(height: 8.0),
         ],
-        CampusFloatingIconButton(
-          icon: CampusUiIcons.location,
-          tooltip: 'Mi ubicación',
-          theme: theme,
-          onTap: onLocationTap,
-        ),
+        if (onLocationTap != null) ...[
+          CampusFloatingIconButton(
+            icon: CampusUiIcons.location,
+            tooltip: 'Mi ubicación',
+            theme: theme,
+            onTap: onLocationTap!,
+          ),
+        ],
         if (showCompass) ...[
           const SizedBox(height: 8.0),
           Tooltip(
@@ -187,51 +191,53 @@ class CampusMapControls extends StatelessWidget {
             onTap: onArViewTap!,
           ),
         ],
-        const SizedBox(height: 8.0),
-        Material(
-          color: theme.surfaceColor,
-          borderRadius: BorderRadius.circular(radius),
-          elevation: 1.5,
-          shadowColor: Colors.black26,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              SizedBox(
-                width: 40.0,
-                height: 40.0,
-                child: IconButton(
-                  padding: EdgeInsets.zero,
-                  icon: Icon(
-                    CampusUiIcons.zoomIn,
-                    size: 18.0,
-                    color: theme.textPrimaryColor,
+        if (showZoomControls) ...[
+          const SizedBox(height: 8.0),
+          Material(
+            color: theme.surfaceColor,
+            borderRadius: BorderRadius.circular(radius),
+            elevation: 1.5,
+            shadowColor: Colors.black26,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  width: 40.0,
+                  height: 40.0,
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      CampusUiIcons.zoomIn,
+                      size: 18.0,
+                      color: theme.textPrimaryColor,
+                    ),
+                    tooltip: 'Acercar',
+                    onPressed: onZoomIn,
                   ),
-                  tooltip: 'Acercar',
-                  onPressed: onZoomIn,
                 ),
-              ),
-              Container(
-                width: 24.0,
-                height: 1.0,
-                color: theme.borderColor.withValues(alpha: 0.6),
-              ),
-              SizedBox(
-                width: 40.0,
-                height: 40.0,
-                child: IconButton(
-                  padding: EdgeInsets.zero,
-                  icon: Icon(
-                    CampusUiIcons.zoomOut,
-                    size: 18.0,
-                    color: theme.textPrimaryColor,
+                Container(
+                  width: 24.0,
+                  height: 1.0,
+                  color: theme.borderColor.withValues(alpha: 0.6),
+                ),
+                SizedBox(
+                  width: 40.0,
+                  height: 40.0,
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      CampusUiIcons.zoomOut,
+                      size: 18.0,
+                      color: theme.textPrimaryColor,
+                    ),
+                    tooltip: 'Alejar',
+                    onPressed: onZoomOut,
                   ),
-                  tooltip: 'Alejar',
-                  onPressed: onZoomOut,
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

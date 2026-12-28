@@ -72,6 +72,7 @@ class CampusCategoryBar extends StatelessWidget {
   final CampusCategoryItem? selectedCategory;
   final ValueChanged<CampusCategoryItem?> onCategorySelected;
   final UsacMapTheme theme;
+  final bool floating;
 
   const CampusCategoryBar({
     super.key,
@@ -79,10 +80,36 @@ class CampusCategoryBar extends StatelessWidget {
     required this.selectedCategory,
     required this.onCategorySelected,
     this.theme = const UsacMapTheme(),
+    this.floating = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final list = SizedBox(
+      height: floating ? 34.0 : 40.0,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: floating ? 12.0 : 14.0),
+        itemCount: categories.length,
+        separatorBuilder: (_, __) => SizedBox(width: floating ? 6.0 : 8.0),
+        itemBuilder: (context, index) {
+          final item = categories[index];
+          final isActive = selectedCategory?.id == item.id;
+          return _CategoryChip(
+            item: item,
+            isActive: isActive,
+            theme: theme,
+            floating: floating,
+            onTap: () => onCategorySelected(isActive ? null : item),
+          );
+        },
+      ),
+    );
+
+    if (floating) {
+      return list;
+    }
+
     return Container(
       decoration: BoxDecoration(
         color: theme.surfaceColor,
@@ -91,25 +118,7 @@ class CampusCategoryBar extends StatelessWidget {
         ),
       ),
       padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: SizedBox(
-        height: 40.0,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 14.0),
-          itemCount: categories.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8.0),
-          itemBuilder: (context, index) {
-            final item = categories[index];
-            final isActive = selectedCategory?.id == item.id;
-            return _CategoryChip(
-              item: item,
-              isActive: isActive,
-              theme: theme,
-              onTap: () => onCategorySelected(isActive ? null : item),
-            );
-          },
-        ),
-      ),
+      child: list,
     );
   }
 }
@@ -118,32 +127,41 @@ class _CategoryChip extends StatelessWidget {
   final CampusCategoryItem item;
   final bool isActive;
   final UsacMapTheme theme;
+  final bool floating;
   final VoidCallback onTap;
 
   const _CategoryChip({
     required this.item,
     required this.isActive,
     required this.theme,
+    this.floating = false,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = isActive ? theme.chipActiveColor : theme.chipInactiveColor;
+    final bgColor = isActive
+        ? theme.chipActiveColor
+        : (floating ? theme.surfaceColor : theme.chipInactiveColor);
     final fgColor =
         isActive ? theme.onChipActiveColor : theme.textPrimaryColor;
-    final radius = theme.controlBorderRadius;
+    final radius = floating ? 20.0 : theme.controlBorderRadius;
 
     return Material(
       color: bgColor,
+      elevation: floating ? 2.0 : 0.0,
+      shadowColor: floating ? Colors.black26 : Colors.transparent,
       borderRadius: BorderRadius.circular(radius),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(radius),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 160),
-          constraints: const BoxConstraints(minHeight: 38.0),
-          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+          constraints: BoxConstraints(minHeight: floating ? 34.0 : 38.0),
+          padding: EdgeInsets.symmetric(
+            horizontal: floating ? 10.0 : 12.0,
+            vertical: floating ? 6.0 : 8.0,
+          ),
           decoration: BoxDecoration(
             color: bgColor,
             borderRadius: BorderRadius.circular(radius),

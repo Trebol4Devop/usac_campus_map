@@ -93,6 +93,8 @@ class CampusSearchOverlay extends StatelessWidget {
   final VoidCallback? onToggleDarkMode;
   final bool isSettingsHighlighted;
   final bool showResultsInline;
+  final bool floating;
+  final bool useTopSafeArea;
 
   const CampusSearchOverlay({
     super.key,
@@ -111,12 +113,183 @@ class CampusSearchOverlay extends StatelessWidget {
     this.onToggleDarkMode,
     this.isSettingsHighlighted = false,
     this.showResultsInline = true,
+    this.floating = false,
+    this.useTopSafeArea = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    final radius = theme.controlBorderRadius;
+    final radius = floating ? 24.0 : theme.controlBorderRadius;
     final hasQuery = searchController.text.trim().isNotEmpty;
+
+    final searchField = Container(
+      height: floating ? 44.0 : 40.0,
+      decoration: BoxDecoration(
+        color: floating ? theme.surfaceColor : theme.surfaceMutedColor,
+        borderRadius: BorderRadius.circular(radius),
+        boxShadow: floating
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.12),
+                  blurRadius: 10.0,
+                  offset: const Offset(0, 3),
+                ),
+              ]
+            : null,
+      ),
+      child: Row(
+        children: [
+          Tooltip(
+            message: 'Buscar',
+            child: InkWell(
+              onTap: onExpandSearch,
+              borderRadius: BorderRadius.circular(radius),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: floating ? 14.0 : 10.0,
+                  vertical: 10.0,
+                ),
+                child: Icon(
+                  CampusUiIcons.search,
+                  size: 18.0,
+                  color: theme.textSecondaryColor,
+                ),
+              ),
+            ),
+          ),
+          Expanded(
+            child: TextField(
+              controller: searchController,
+              focusNode: searchFocusNode,
+              textInputAction: TextInputAction.search,
+              style: TextStyle(
+                fontSize: 13.5,
+                color: theme.textPrimaryColor,
+              ),
+              onTap: onExpandSearch,
+              onChanged: onQueryChanged,
+              decoration: InputDecoration(
+                hintText: 'Buscar...',
+                hintStyle: theme.subtitleTextStyle.copyWith(fontSize: 13.5),
+                border: InputBorder.none,
+                isDense: true,
+              ),
+            ),
+          ),
+          if (hasQuery)
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: 'Cerrar',
+              icon: Icon(
+                CampusUiIcons.close,
+                size: 17.0,
+                color: theme.textSecondaryColor,
+              ),
+              onPressed: onCloseSearch,
+            )
+          else if (hasSelectionOrFilter)
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: 'Limpiar',
+              icon: Icon(
+                CampusUiIcons.close,
+                size: 17.0,
+                color: theme.textSecondaryColor,
+              ),
+              onPressed: onClearSelectionAndFilters,
+            ),
+          if (floating && onToggleDarkMode != null)
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: onToggleDarkMode,
+              icon: Icon(
+                theme.isDark ? CampusUiIcons.sun : CampusUiIcons.moon,
+                size: 18.0,
+                color: theme.textPrimaryColor,
+              ),
+            ),
+          if (floating && onOpenSettingsTap != null)
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: 'Configuración',
+              onPressed: onOpenSettingsTap,
+              icon: Icon(
+                CampusUiIcons.sliders,
+                size: 18.0,
+                color: isSettingsHighlighted
+                    ? theme.primaryColor
+                    : theme.textPrimaryColor,
+              ),
+            ),
+          if (floating) const SizedBox(width: 4.0),
+        ],
+      ),
+    );
+
+    if (floating) {
+      final content = Padding(
+        padding: const EdgeInsets.fromLTRB(12.0, 10.0, 12.0, 0.0),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            searchField,
+            if (showResultsInline && results.isNotEmpty) ...[
+              const SizedBox(height: 6.0),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14.0),
+                child: CampusSearchResultsList(
+                  results: results,
+                  theme: theme,
+                  onResultSelected: onResultSelected,
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+      return useTopSafeArea ? SafeArea(bottom: false, child: content) : content;
+    }
+
+    final bar = Container(
+      padding: const EdgeInsets.fromLTRB(12.0, 8.0, 12.0, 8.0),
+      decoration: BoxDecoration(
+        color: theme.surfaceColor,
+        border: Border(
+          bottom: BorderSide(color: theme.borderColor),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(child: searchField),
+          if (onToggleDarkMode != null) ...[
+            const SizedBox(width: 4.0),
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              onPressed: onToggleDarkMode,
+              icon: Icon(
+                theme.isDark ? CampusUiIcons.sun : CampusUiIcons.moon,
+                size: 19.0,
+                color: theme.textPrimaryColor,
+              ),
+            ),
+          ],
+          if (onOpenSettingsTap != null)
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              tooltip: 'Configuración',
+              onPressed: onOpenSettingsTap,
+              icon: Icon(
+                CampusUiIcons.sliders,
+                size: 19.0,
+                color: isSettingsHighlighted
+                    ? theme.primaryColor
+                    : theme.textPrimaryColor,
+              ),
+            ),
+        ],
+      ),
+    );
 
     return Material(
       color: theme.surfaceColor,
@@ -124,122 +297,7 @@ class CampusSearchOverlay extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          SafeArea(
-            bottom: false,
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(12.0, 8.0, 12.0, 8.0),
-              decoration: BoxDecoration(
-                color: theme.surfaceColor,
-                border: Border(
-                  bottom: BorderSide(color: theme.borderColor),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: 40.0,
-                      decoration: BoxDecoration(
-                        color: theme.surfaceMutedColor,
-                        borderRadius: BorderRadius.circular(radius),
-                      ),
-                      child: Row(
-                        children: [
-                          Tooltip(
-                            message: 'Buscar',
-                            child: InkWell(
-                              onTap: onExpandSearch,
-                              borderRadius: BorderRadius.circular(radius),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10.0,
-                                  vertical: 10.0,
-                                ),
-                                child: Icon(
-                                  CampusUiIcons.search,
-                                  size: 18.0,
-                                  color: theme.textSecondaryColor,
-                                ),
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: TextField(
-                              controller: searchController,
-                              focusNode: searchFocusNode,
-                              textInputAction: TextInputAction.search,
-                              style: TextStyle(
-                                fontSize: 13.0,
-                                color: theme.textPrimaryColor,
-                              ),
-                              onTap: onExpandSearch,
-                              onChanged: onQueryChanged,
-                              decoration: InputDecoration(
-                                hintText: 'Buscar...',
-                                hintStyle: theme.subtitleTextStyle
-                                    .copyWith(fontSize: 13.0),
-                                border: InputBorder.none,
-                                isDense: true,
-                              ),
-                            ),
-                          ),
-                          if (hasQuery)
-                            IconButton(
-                              visualDensity: VisualDensity.compact,
-                              tooltip: 'Cerrar',
-                              icon: Icon(
-                                CampusUiIcons.close,
-                                size: 17.0,
-                                color: theme.textSecondaryColor,
-                              ),
-                              onPressed: onCloseSearch,
-                            )
-                          else if (hasSelectionOrFilter)
-                            IconButton(
-                              visualDensity: VisualDensity.compact,
-                              tooltip: 'Limpiar',
-                              icon: Icon(
-                                CampusUiIcons.close,
-                                size: 17.0,
-                                color: theme.textSecondaryColor,
-                              ),
-                              onPressed: onClearSelectionAndFilters,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (onToggleDarkMode != null) ...[
-                    const SizedBox(width: 4.0),
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      onPressed: onToggleDarkMode,
-                      icon: Icon(
-                        theme.isDark
-                            ? CampusUiIcons.sun
-                            : CampusUiIcons.moon,
-                        size: 19.0,
-                        color: theme.textPrimaryColor,
-                      ),
-                    ),
-                  ],
-                  if (onOpenSettingsTap != null)
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Configuración',
-                      onPressed: onOpenSettingsTap,
-                      icon: Icon(
-                        CampusUiIcons.settings,
-                        size: 19.0,
-                        color: isSettingsHighlighted
-                            ? theme.primaryColor
-                            : theme.textPrimaryColor,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
+          useTopSafeArea ? SafeArea(bottom: false, child: bar) : bar,
           if (showResultsInline && results.isNotEmpty)
             CampusSearchResultsList(
               results: results,
