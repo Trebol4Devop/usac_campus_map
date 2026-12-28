@@ -31,8 +31,15 @@ class RatingClassificationBadge extends StatelessWidget {
       return Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(tier.emoji, style: const TextStyle(fontSize: 13.0)),
-          const SizedBox(width: 4.0),
+          Container(
+            width: 7.0,
+            height: 7.0,
+            decoration: BoxDecoration(
+              color: tier.color,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 5.0),
           Flexible(
             child: Text(
               tier.label,
@@ -40,7 +47,7 @@ class RatingClassificationBadge extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: tier.color,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
                 fontSize: 11.5,
               ),
             ),
@@ -56,9 +63,13 @@ class RatingClassificationBadge extends StatelessWidget {
         children: [
           Row(
             children: [
-              Text(
-                tier.emoji,
-                style: const TextStyle(fontSize: 22.0),
+              Container(
+                width: 10.0,
+                height: 10.0,
+                decoration: BoxDecoration(
+                  color: tier.color,
+                  shape: BoxShape.circle,
+                ),
               ),
               const SizedBox(width: 10.0),
               Expanded(
