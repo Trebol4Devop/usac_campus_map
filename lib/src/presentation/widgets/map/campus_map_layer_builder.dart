@@ -103,15 +103,87 @@ class CampusMapLayerBuilder {
     return items;
   }
 
+  static int _layerPriority(CampusBuilding b) {
+    switch (b.category.toLowerCase()) {
+      case 'green_area':
+      case 'garden':
+      case 'park':
+      case 'parking':
+      case 'sports':
+        return 0;
+      default:
+        return 1;
+    }
+  }
+
+  static double _polygonArea(List<LatLng> points) {
+    if (points.length < 3) return double.infinity;
+    var sum = 0.0;
+    for (int i = 0; i < points.length; i++) {
+      final a = points[i];
+      final b = points[(i + 1) % points.length];
+      sum += (a.longitude * b.latitude) - (b.longitude * a.latitude);
+    }
+    final area = sum.abs() * 0.5;
+    return area > 0.0 ? area : double.infinity;
+  }
+
+  /// Resuelve el edificio o zona tocada priorizando polígonos internos (menor área
+  /// y mayor prioridad de edificio frente a parqueos o áreas verdes envolventes).
+  static CampusBuilding? resolveTappedBuilding(
+    List<CampusBuilding> buildings,
+    LatLng point,
+  ) {
+    final containing = <CampusBuilding>[];
+    for (final b in buildings) {
+      if (b.polygon.isNotEmpty &&
+          DistanceCalculator.isPointInPolygon(point, b.polygon)) {
+        containing.add(b);
+      }
+    }
+
+    if (containing.isNotEmpty) {
+      containing.sort((a, b) {
+        final priorityDiff = _layerPriority(b).compareTo(_layerPriority(a));
+        if (priorityDiff != 0) return priorityDiff;
+        return _polygonArea(a.polygon).compareTo(_polygonArea(b.polygon));
+      });
+      return containing.first;
+    }
+
+    CampusBuilding? nearest;
+    var nearestDist = double.infinity;
+    for (final b in buildings) {
+      final d = DistanceCalculator.haversineDistance(point, b.center);
+      if (d <= 25.0 && d < nearestDist) {
+        nearestDist = d;
+        nearest = b;
+      }
+    }
+    return nearest;
+  }
+
   static List<Polygon> buildBuildingPolygons({
     required List<CampusBuilding> buildings,
     required CampusBuilding? selectedBuilding,
     required CampusMapLayerType activeLayer,
     required UsacMapTheme theme,
   }) {
+    final ordered = List<CampusBuilding>.from(buildings)
+      ..sort((a, b) {
+        final aSel = selectedBuilding?.id == a.id ? 1 : 0;
+        final bSel = selectedBuilding?.id == b.id ? 1 : 0;
+        if (aSel != bSel) return aSel.compareTo(bSel);
+
+        final priorityDiff = _layerPriority(a).compareTo(_layerPriority(b));
+        if (priorityDiff != 0) return priorityDiff;
+
+        return _polygonArea(b.polygon).compareTo(_polygonArea(a.polygon));
+      });
+
     final polygons = <Polygon>[];
 
-    for (final b in buildings) {
+    for (final b in ordered) {
       final isSelected = selectedBuilding?.id == b.id;
       final colors = _getPolygonColors(b, isSelected, activeLayer, theme);
       final basePoints =
@@ -342,6 +414,8 @@ class CampusMapLayerBuilder {
     bool includeUserLocation = true,
   }) {
     final markers = <Marker>[];
+    final hasActiveRoute =
+        currentRoute != null && currentRoute.points.isNotEmpty;
 
     if (includeUserLocation) {
       final userMarker = buildUserLocationMarker(
@@ -366,6 +440,7 @@ class CampusMapLayerBuilder {
           final isSelected = (selectedPoi?.id == item.id) ||
               (selectedPoi == null && selectedBuilding?.id == item.id);
           if (isSelected) {
+            if (hasActiveRoute) continue;
             markers.add(
               _buildPlacePinMarker(
                 item: item,
@@ -443,6 +518,7 @@ class CampusMapLayerBuilder {
         for (final item in filteredPlaces) {
           final isSelected = (selectedPoi?.id == item.id) ||
               (selectedPoi == null && selectedBuilding?.id == item.id);
+          if (hasActiveRoute && isSelected) continue;
           markers.add(
             _buildPlacePinMarker(
               item: item,
@@ -456,102 +532,128 @@ class CampusMapLayerBuilder {
       }
     }
 
-    if (selectedBuilding != null) {
-      if (!showFilterPins && selectedPoi == null) {
-        markers.add(
-          Marker(
-            point: selectedBuilding.center,
-            width: 48.0,
-            height: 54.0,
-            alignment: Alignment.topCenter,
-            child: CampusMapPin(
-              icon: campusCategoryIcon(selectedBuilding.category),
-              isSelected: true,
-              tooltip: stripCampusParenthetical(selectedBuilding.name),
-              theme: theme,
-              onTap: () => onBuildingPinTap(selectedBuilding),
+    if (selectedBuilding != null && !hasActiveRoute) {
+      final primaryPinLocation = selectedPoi?.location ?? selectedBuilding.center;
+
+      if (!showFilterPins) {
+        if (selectedPoi != null) {
+          markers.add(
+            Marker(
+              point: primaryPinLocation,
+              width: 48.0,
+              height: 54.0,
+              alignment: Alignment.topCenter,
+              child: CampusMapPin(
+                icon: campusCategoryIcon(selectedPoi.category),
+                isSelected: true,
+                tooltip: stripCampusParenthetical(selectedPoi.name),
+                theme: theme,
+                onTap: () => onPoiPinTap(selectedPoi, selectedBuilding),
+              ),
             ),
-          ),
-        );
+          );
+        } else {
+          markers.add(
+            Marker(
+              point: selectedBuilding.center,
+              width: 48.0,
+              height: 54.0,
+              alignment: Alignment.topCenter,
+              child: CampusMapPin(
+                icon: campusCategoryIcon(selectedBuilding.category),
+                isSelected: true,
+                tooltip: stripCampusParenthetical(selectedBuilding.name),
+                theme: theme,
+                onTap: () => onBuildingPinTap(selectedBuilding),
+              ),
+            ),
+          );
+        }
       }
 
       for (final entrance in selectedBuilding.entrances) {
+        if (DistanceCalculator.haversineDistance(
+              entrance.location,
+              primaryPinLocation,
+            ) <
+            10.0) {
+          continue;
+        }
         markers.add(
           Marker(
             point: entrance.location,
-            width: 28.0,
-            height: 28.0,
+            width: 16.0,
+            height: 16.0,
             child: Tooltip(
               message: stripCampusParenthetical(entrance.name),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: theme.primaryColor,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2.0),
-                ),
-                child: const Icon(
-                  Icons.meeting_room,
-                  color: Colors.white,
-                  size: 15.0,
+              child: Center(
+                child: Container(
+                  width: 12.0,
+                  height: 12.0,
+                  decoration: BoxDecoration(
+                    color: theme.selectedPinColor,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2.0),
+                    boxShadow: theme.floatingShadow,
+                  ),
                 ),
               ),
             ),
           ),
         );
       }
-
-      final currentFloorPois = selectedBuilding.floors
-          .where((f) => f.level == selectedFloor)
-          .expand((f) => f.pois)
-          .toList();
-
-      for (int i = 0; i < currentFloorPois.length; i++) {
-        final poi = currentFloorPois[i];
-        final offsetLat = selectedBuilding.center.latitude + (i - 1) * 0.00012;
-        final offsetLng = selectedBuilding.center.longitude + (i - 1) * 0.00012;
-        final poiLoc = poi.location ?? LatLng(offsetLat, offsetLng);
-        final isPoiSelected = selectedPoi?.id == poi.id;
-
-        markers.add(
-          Marker(
-            point: poiLoc,
-            width: 48.0,
-            height: 54.0,
-            alignment: Alignment.topCenter,
-            child: CampusMapPin(
-              icon: campusCategoryIcon(poi.category),
-              isSelected: isPoiSelected,
-              tooltip: stripCampusParenthetical(poi.name),
-              theme: theme,
-              onTap: () => onPoiPinTap(poi, selectedBuilding),
-            ),
-          ),
-        );
-      }
     }
 
-    if (currentRoute != null && currentRoute.points.isNotEmpty) {
+    if (hasActiveRoute) {
       final originPt = currentRoute.points.first;
       final destPt = currentRoute.points.last;
+      final destCategory =
+          selectedPoi?.category ?? selectedBuilding?.category ?? '';
+      final destLabel = stripCampusParenthetical(
+        selectedPoi?.name ?? selectedBuilding?.name ?? 'Destino',
+      );
 
       markers.add(
         Marker(
           point: originPt,
-          width: 30.0,
-          height: 30.0,
-          child: const Icon(Icons.trip_origin, color: Colors.green, size: 26.0),
+          width: 16.0,
+          height: 16.0,
+          child: Center(
+            child: Container(
+              width: 14.0,
+              height: 14.0,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: theme.routeStandardColor,
+                  width: 3.5,
+                ),
+                boxShadow: theme.floatingShadow,
+              ),
+            ),
+          ),
         ),
       );
 
       markers.add(
         Marker(
           point: destPt,
-          width: 34.0,
-          height: 34.0,
-          child: Icon(
-            Icons.location_on,
-            color: theme.selectedPinColor,
-            size: 32.0,
+          width: 48.0,
+          height: 54.0,
+          alignment: Alignment.topCenter,
+          child: CampusMapPin(
+            icon: campusCategoryIcon(destCategory),
+            isSelected: true,
+            tooltip: destLabel,
+            theme: theme,
+            onTap: () {
+              if (selectedPoi != null) {
+                onPoiPinTap(selectedPoi, selectedBuilding);
+              } else if (selectedBuilding != null) {
+                onBuildingPinTap(selectedBuilding);
+              }
+            },
           ),
         ),
       );
