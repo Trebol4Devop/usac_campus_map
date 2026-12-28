@@ -516,6 +516,7 @@ void main() {
             body: UsacCampusMap(
               controller: controller,
               theme: const UsacMapTheme(offlineOnly: true),
+              showExploreSheet: true,
             ),
           ),
         ),
@@ -544,17 +545,31 @@ void main() {
       expect(controller.currentRoute, isNotNull);
       expect(find.byType(TurnByTurnBanner), findsOneWidget);
       expect(find.byType(ActiveRouteSummaryCard), findsOneWidget);
-      final choiceChips =
-          tester.widgetList<ChoiceChip>(find.byType(ChoiceChip)).toList();
-      expect(choiceChips.length, greaterThanOrEqualTo(2));
-      expect(choiceChips.any((chip) => chip.selected), isTrue);
+      expect(find.byType(CampusNavigationModeSelector), findsOneWidget);
+      expect(find.byTooltip('Capas'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(ActiveRouteSummaryCard),
+          matching: find.byTooltip('Configuración'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(ActiveRouteSummaryCard),
+          matching: find.byTooltip('Centrar'),
+        ),
+        findsOneWidget,
+      );
 
-      // Tap TurnByTurnBanner -> opens expandable step list sheet
-      await tester.tap(find.byIcon(CampusUiIcons.stepsList));
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Pasos · '), findsOneWidget);
-      expect(find.text('Ha llegado a su destino'), findsWidgets);
+      // Dynamic single step only: no steps list icon, no duplicate X button, no "Peatonal" label
+      expect(find.byIcon(CampusUiIcons.stepsList), findsNothing);
+      expect(find.byTooltip('Cerrar navegación'), findsNothing);
+      expect(find.text('Peatonal'), findsNothing);
+      expect(
+        find.text(controller.currentRoute!.steps.first.instruction),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
 
       controller.dispose();
@@ -783,9 +798,9 @@ void main() {
       expect(zanateLightTheme.primaryColor, equals(const Color(0xFF0B0D10)));
       expect(zanateLightTheme.onPrimaryColor, equals(Colors.white));
       expect(zanateLightTheme.accentColor, equals(const Color(0xFFF5C518)));
-      expect(zanateLightTheme.borderColor, equals(const Color(0xFFE5E7EB)));
-      expect(zanateLightTheme.controlBorderRadius, equals(6.0));
-      expect(zanateLightTheme.sheetBorderRadius, equals(8.0));
+      expect(zanateLightTheme.borderColor, equals(const Color(0xFFE2E8F0)));
+      expect(zanateLightTheme.controlBorderRadius, equals(12.0));
+      expect(zanateLightTheme.sheetBorderRadius, equals(16.0));
 
       final zanateDarkTheme =
           UsacMapTheme.fromPalette(UsacMapPalette.zanateDark);
@@ -838,6 +853,8 @@ void main() {
                 UsacMapPalette.zanateLight,
                 offlineOnly: true,
               ),
+              initiallyExpandSidePanel: true,
+              showThemeToggle: true,
               onToggleDarkMode: () => darkToggled++,
             ),
           ),
@@ -863,22 +880,18 @@ void main() {
       await tester.pump();
       expect(darkToggled, equals(1));
 
-      // DeepSeek-style sidebar collapse -> 52px CampusCollapsedSideRail
+      // Collapse panel -> returns cleanly to Google Maps Web full-bleed floating bar
       await tester.tap(find.byTooltip('Contraer panel'));
       await tester.pumpAndSettle();
       expect(find.byType(CampusSidePanel), findsNothing);
-      expect(find.byType(CampusCollapsedSideRail), findsOneWidget);
+      expect(find.byType(CampusSearchOverlay), findsOneWidget);
+      expect(find.byType(CampusCategoryBar), findsOneWidget);
       expect(find.byTooltip('Configuración'), findsOneWidget);
-      expect(
-        tester.getSize(find.byType(CampusCollapsedSideRail)).width,
-        equals(52.0),
-      );
 
-      // Expand back to CampusSidePanel
-      await tester.tap(find.byTooltip('Expandir panel'));
+      // Tap a category chip -> re-opens CampusSidePanel
+      await tester.tap(find.text('Facultades').first);
       await tester.pumpAndSettle();
       expect(find.byType(CampusSidePanel), findsOneWidget);
-      expect(find.byType(CampusCollapsedSideRail), findsNothing);
 
       // Select T-1 from side directory -> opens inline inspector (no ModalBottomSheet)
       await tester.tap(find.text('Edificio T-1'));
@@ -886,12 +899,9 @@ void main() {
 
       expect(find.text('Volver'), findsNothing);
       expect(find.text('Opiniones ›'), findsNothing);
-      expect(find.text('Nivel'), findsOneWidget);
-      expect(find.text('Nivel 2'), findsOneWidget);
+      expect(find.text('3 niveles'), findsOneWidget);
+      expect(find.text('Nivel 2'), findsNothing);
       expectNoParenthesesOnScreen();
-      await tester.tap(find.text('Nivel 2'));
-      await tester.pump();
-      expect(controller.selectedFloor, equals(2));
 
       // Click "Cómo llegar" inline -> opens Dialog origin picker -> traces route inline
       await tester.ensureVisible(find.text('Cómo llegar'));
@@ -909,14 +919,18 @@ void main() {
 
       expect(controller.currentRoute, isNotNull);
       expect(find.text('Finalizar'), findsOneWidget);
-      expect(find.text('Ha llegado a su destino'), findsOneWidget);
+      expect(
+        find.text(controller.currentRoute!.steps.first.instruction),
+        findsOneWidget,
+      );
+      expect(find.text('Ha llegado a su destino'), findsNothing);
       expectNoParenthesesOnScreen();
 
       // Open docked right settings drawer
       await tester.tap(find.byTooltip('Configuración'));
       await tester.pumpAndSettle();
       expect(find.byType(CampusSettingsPanel), findsOneWidget);
-      expect(find.text('Configuración'), findsOneWidget);
+      expect(find.text('Opciones'), findsOneWidget);
       expect(find.text('Modo oscuro'), findsNothing);
       expect(find.text('Polígonos'), findsNothing);
       expect(find.text('Caché'), findsNothing);
@@ -948,6 +962,7 @@ void main() {
                 UsacMapPalette.zanateDark,
                 offlineOnly: true,
               ),
+              initiallyExpandSidePanel: true,
             ),
           ),
         ),
@@ -1008,8 +1023,8 @@ void main() {
 
       await tester.tap(find.byTooltip('Configuración'));
       await tester.pumpAndSettle();
-      expect(find.text('Configuración'), findsOneWidget);
-      expect(find.text('Nivel · Edificio T-1'), findsOneWidget);
+      expect(find.text('Opciones'), findsOneWidget);
+      expect(find.text('Nivel · Edificio T-1'), findsNothing);
       expect(tester.takeException(), isNull);
 
       controller.dispose();

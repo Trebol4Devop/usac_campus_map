@@ -30,6 +30,7 @@ import 'campus_category_bar.dart';
 import 'campus_place_card.dart';
 import 'map/campus_explore_sheet.dart';
 import 'map/campus_incident_sheet.dart';
+import 'map/campus_layers_sheet.dart';
 import 'map/campus_map_camera_animator.dart';
 import 'map/campus_map_controls.dart';
 import 'map/campus_map_features.dart';
@@ -67,6 +68,23 @@ class UsacCampusMap extends StatefulWidget {
   final VoidCallback? onArViewTap;
   final bool showControls;
 
+  /// Controles granulares para embeber el mapa sin duplicar UI de la app anfitriona.
+  final bool showSearchBar;
+  final bool showCategoryChips;
+  final bool showSidePanel;
+
+  /// Si es `false` (por defecto, estilo Google Maps/Waze), el carrusel inferior
+  /// en móvil permanece oculto hasta elegir una categoría para maximizar el mapa.
+  final bool showExploreSheet;
+  final bool showMapControls;
+  final bool showSettingsButton;
+  final bool showLayersButton;
+
+  /// `null` muestra +/- solo en tablet/escritorio (en móvil se usa pellizco).
+  final bool? showZoomControls;
+  final bool useTopSafeArea;
+  final bool initiallyExpandSidePanel;
+
   /// Capas adicionales de `flutter_map` (ej. pines patrocinados o alertas en vivo).
   final List<Widget> customMapLayers;
 
@@ -90,6 +108,10 @@ class UsacCampusMap extends StatefulWidget {
   /// Callback opcional para alternar modo claro/oscuro desde un botón solo ícono.
   final VoidCallback? onToggleDarkMode;
 
+  /// Controla si se muestra el botón de modo claro/oscuro dentro del mapa.
+  /// Por defecto es `false` porque la app anfitriona suele manejar su propio tema.
+  final bool showThemeToggle;
+
   const UsacCampusMap({
     super.key,
     this.controller,
@@ -107,6 +129,16 @@ class UsacCampusMap extends StatefulWidget {
     this.onAttributionTap,
     this.onArViewTap,
     this.showControls = true,
+    this.showSearchBar = true,
+    this.showCategoryChips = true,
+    this.showSidePanel = true,
+    this.showExploreSheet = false,
+    this.showMapControls = true,
+    this.showSettingsButton = true,
+    this.showLayersButton = false,
+    this.showZoomControls,
+    this.useTopSafeArea = true,
+    this.initiallyExpandSidePanel = false,
     this.customMapLayers = const [],
     this.placeCardBuilder,
     this.detailSheetFooterBuilder,
@@ -114,6 +146,7 @@ class UsacCampusMap extends StatefulWidget {
     this.onFeatureGateBlocked,
     this.settingsExtraBuilder,
     this.onToggleDarkMode,
+    this.showThemeToggle = false,
   });
 
   @override
@@ -191,6 +224,7 @@ class _UsacCampusMapState extends State<UsacCampusMap>
   void initState() {
     super.initState();
     _currentZoom = widget.initialZoom;
+    _isSidePanelOpen = widget.initiallyExpandSidePanel;
     if (widget.controller != null) {
       _controller = widget.controller!;
     } else {
@@ -400,24 +434,8 @@ class _UsacCampusMapState extends State<UsacCampusMap>
     }
 
     final buildings = widget.buildings ?? _controller.buildings;
-    CampusBuilding? tappedBuilding;
-
-    for (final b in buildings) {
-      if (b.polygon.isNotEmpty &&
-          DistanceCalculator.isPointInPolygon(point, b.polygon)) {
-        tappedBuilding = b;
-        break;
-      }
-    }
-
-    if (tappedBuilding == null) {
-      for (final b in buildings) {
-        if (DistanceCalculator.haversineDistance(point, b.center) <= 25.0) {
-          tappedBuilding = b;
-          break;
-        }
-      }
-    }
+    final tappedBuilding =
+        CampusMapLayerBuilder.resolveTappedBuilding(buildings, point);
 
     if (tappedBuilding != null) {
       _onBuildingTapped(tappedBuilding, openSheet: true);
@@ -491,6 +509,16 @@ class _UsacCampusMapState extends State<UsacCampusMap>
         activeLayer,
         useVector: useVectorLayer,
       ),
+    );
+  }
+
+  void _openLayersSheet() {
+    _controller.refreshTileCacheSize();
+    CampusLayersSheet.show(
+      context: context,
+      controller: _controller,
+      theme: _effectiveTheme,
+      onPrecacheTap: _handlePrecacheTap,
     );
   }
 
@@ -1198,7 +1226,7 @@ class _UsacCampusMapState extends State<UsacCampusMap>
             PolylineLayer(
               polylines: _getRoutePolylines(
                 currentRoute,
-                _controller.alternativeRoutes,
+                const [],
               ),
             ),
           MarkerLayer(
@@ -1242,16 +1270,21 @@ class _UsacCampusMapState extends State<UsacCampusMap>
         campusViewportForWidth(mediaQuery.size.width) !=
             CampusViewportClass.mobile;
 
+    final showExplorePanel = !isRouteActive &&
+        widget.showControls &&
+        (widget.showExploreSheet ||
+            _activeCategory != null ||
+            _showParkingAndAccessLayer);
     final defaultExploreHeight =
-        (filteredPlaces.isEmpty ? 190.0 : 272.0) + bottomSafePadding;
+        (filteredPlaces.isEmpty ? 120.0 : 164.0) + bottomSafePadding;
     final defaultRouteCardHeight = 128.0 + bottomSafePadding;
     final bottomObstacleHeight = isRouteActive
         ? (_measuredRouteCardHeight ?? defaultRouteCardHeight)
-        : (widget.showControls
+        : (showExplorePanel
             ? (_measuredBottomPanelHeight ?? defaultExploreHeight)
             : bottomSafePadding);
 
-    if (!isWideLayout && (isRouteActive || widget.showControls)) {
+    if (!isWideLayout && (isRouteActive || showExplorePanel)) {
       _scheduleBottomPanelMeasure(isRouteActive: isRouteActive);
     }
 
@@ -1318,80 +1351,144 @@ class _UsacCampusMapState extends State<UsacCampusMap>
               viewport == CampusViewportClass.desktop ? 360.0 : 310.0;
           final settingsDrawerWidth =
               math.min(320.0, constraints.maxWidth * 0.42);
+          final showDockedPanel = widget.showControls &&
+              widget.showSidePanel &&
+              (_isSidePanelOpen ||
+                  selectedBuilding != null ||
+                  selectedPoi != null ||
+                  currentRoute != null ||
+                  _activeCategory != null ||
+                  _showParkingAndAccessLayer);
 
           return Row(
             children: [
-              if (widget.showControls)
-                if (_isSidePanelOpen)
-                  CampusSidePanel(
-                    width: sidePanelWidth,
-                    controller: _controller,
-                    theme: _effectiveTheme,
-                    headerTitle: exploreHeaderTitle,
-                    filteredPlaces: filteredPlaces,
-                    activeCategory: _activeCategory,
-                    showParkingAndAccessLayer: _showParkingAndAccessLayer,
-                    searchController: _searchController,
-                    searchFocusNode: _searchFocusNode,
-                    searchResults: searchResults,
-                    onQueryChanged: _onSearchQueryChanged,
-                    onClearSearch: _clearSearchQueryOnly,
-                    onResultSelected: _onSearchResultSelected,
-                    onCategorySelected: _selectCategory,
-                    onPlaceTapped: _onPlaceItemTapped,
-                    onClearSelectionAndFilters: _clearSelectionAndFilters,
-                    onNavigate: (mode) => _navigateToDestination(
-                      building: selectedBuilding,
-                      poi: selectedPoi,
-                      mode: mode,
-                      popModal: false,
-                    ),
-                    onNavigateWithCustomOrigin: (mode) =>
-                        _navigateToDestination(
-                      building: selectedBuilding,
-                      poi: selectedPoi,
-                      mode: mode,
-                      forceOriginPicker: true,
-                      popModal: false,
-                    ),
-                    onModeSelected: _handleModeSelected,
-                    onStopNavigation: () {
-                      _controller.clearRoute();
-                      widget.onClearRoute?.call();
-                    },
-                    onRecenterRoute: _handleLocationTap,
-                    onCollapse: () => setState(() => _isSidePanelOpen = false),
-                    onToggleDarkMode: widget.onToggleDarkMode,
-                    isSettingsOpen: _isSettingsOpen,
-                    onOpenSettingsTap: () => _openSettings(true),
-                    detailFooter: widget.detailSheetFooterBuilder?.call(
-                      context,
-                      selectedBuilding,
-                      selectedPoi,
-                    ),
-                    placeCardBuilder: widget.placeCardBuilder,
-                  )
-                else
-                  CampusCollapsedSideRail(
-                    theme: _effectiveTheme,
-                    isSettingsOpen: _isSettingsOpen,
-                    onExpand: () => setState(() => _isSidePanelOpen = true),
-                    onSearchTap: () {
-                      setState(() => _isSidePanelOpen = true);
-                      WidgetsBinding.instance.addPostFrameCallback((_) {
-                        if (mounted) {
-                          _searchFocusNode.requestFocus();
-                        }
-                      });
-                    },
-                    onOpenSettingsTap: () => _openSettings(true),
-                    onToggleDarkMode: widget.onToggleDarkMode,
+              if (showDockedPanel)
+                CampusSidePanel(
+                  width: sidePanelWidth,
+                  controller: _controller,
+                  theme: _effectiveTheme,
+                  headerTitle: exploreHeaderTitle,
+                  filteredPlaces: filteredPlaces,
+                  activeCategory: _activeCategory,
+                  showParkingAndAccessLayer: _showParkingAndAccessLayer,
+                  searchController: _searchController,
+                  searchFocusNode: _searchFocusNode,
+                  searchResults: searchResults,
+                  onQueryChanged: _onSearchQueryChanged,
+                  onClearSearch: _clearSearchQueryOnly,
+                  onResultSelected: _onSearchResultSelected,
+                  onCategorySelected: _selectCategory,
+                  onPlaceTapped: _onPlaceItemTapped,
+                  onClearSelectionAndFilters: _clearSelectionAndFilters,
+                  onNavigate: (mode) => _navigateToDestination(
+                    building: selectedBuilding,
+                    poi: selectedPoi,
+                    mode: mode,
+                    popModal: false,
                   ),
+                  onNavigateWithCustomOrigin: (mode) =>
+                      _navigateToDestination(
+                    building: selectedBuilding,
+                    poi: selectedPoi,
+                    mode: mode,
+                    forceOriginPicker: true,
+                    popModal: false,
+                  ),
+                  onModeSelected: _handleModeSelected,
+                  onStopNavigation: () {
+                    _controller.clearRoute();
+                    widget.onClearRoute?.call();
+                  },
+                  onRecenterRoute: _handleLocationTap,
+                  onCollapse: () {
+                    setState(() {
+                      _isSidePanelOpen = false;
+                      _activeCategory = null;
+                      _showParkingAndAccessLayer = false;
+                    });
+                    _controller.selectBuilding(null);
+                  },
+                  onToggleDarkMode: widget.showThemeToggle ? widget.onToggleDarkMode : null,
+                  isSettingsOpen: _isSettingsOpen,
+                  onOpenSettingsTap: widget.showSettingsButton
+                      ? () => _openSettings(true)
+                      : null,
+                  detailFooter: widget.detailSheetFooterBuilder?.call(
+                    context,
+                    selectedBuilding,
+                    selectedPoi,
+                  ),
+                  placeCardBuilder: widget.placeCardBuilder,
+                ),
               Expanded(
                 child: Stack(
                   children: [
                     mapCanvas,
-                    if (widget.showControls)
+                    // Vista flotante estilo Google Maps Web cuando no hay panel abierto
+                    if (widget.showControls &&
+                        !showDockedPanel &&
+                        (widget.showSearchBar || widget.showCategoryChips))
+                      Positioned(
+                        top: 12.0,
+                        left: 12.0,
+                        right: (_isSettingsOpen ? settingsDrawerWidth : 0.0) +
+                            12.0,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (widget.showSearchBar)
+                              SizedBox(
+                                width: viewport == CampusViewportClass.desktop
+                                    ? 356.0
+                                    : 290.0,
+                                child: CampusSearchOverlay(
+                                  floating: true,
+                                  useTopSafeArea: false,
+                                  isExpanded: _isSearchExpanded,
+                                  hasSelectionOrFilter:
+                                      selectedBuilding != null ||
+                                          selectedPoi != null,
+                                  searchController: _searchController,
+                                  searchFocusNode: _searchFocusNode,
+                                  results: searchResults,
+                                  showResultsInline: true,
+                                  theme: _effectiveTheme,
+                                  onExpandSearch: () {
+                                    setState(() => _isSearchExpanded = true);
+                                    _searchFocusNode.requestFocus();
+                                  },
+                                  onClearSelectionAndFilters:
+                                      _clearSelectionAndFilters,
+                                  onQueryChanged: _onSearchQueryChanged,
+                                  onCloseSearch: _clearSearchQueryOnly,
+                                  onResultSelected: _onSearchResultSelected,
+                                  onOpenSettingsTap: widget.showSettingsButton
+                                      ? () => _openSettings(true)
+                                      : null,
+                                  onToggleDarkMode: widget.showThemeToggle ? widget.onToggleDarkMode : null,
+                                ),
+                              ),
+                            if (widget.showCategoryChips)
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(top: 15.0),
+                                  child: CampusCategoryBar(
+                                    floating: true,
+                                    selectedCategory: _activeCategory,
+                                    theme: _effectiveTheme,
+                                    onCategorySelected: (cat) {
+                                      _selectCategory(cat);
+                                      if (cat != null && widget.showSidePanel) {
+                                        setState(() => _isSidePanelOpen = true);
+                                      }
+                                    },
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    if (widget.showControls && widget.showMapControls)
                       Positioned(
                         right:
                             (_isSettingsOpen ? settingsDrawerWidth : 0.0) + 12.0,
@@ -1400,6 +1497,15 @@ class _UsacCampusMapState extends State<UsacCampusMap>
                           theme: _effectiveTheme,
                           isCompassHeadingUp: _controller.followUserHeading,
                           mapRotationDegrees: currentMapRotation,
+                          showZoomControls: widget.showZoomControls ?? true,
+                          onOpenLayersSheet: widget.showLayersButton
+                              ? _openLayersSheet
+                              : null,
+                          onOpenSettingsTap: widget.showSettingsButton &&
+                                  !showDockedPanel &&
+                                  !widget.showSearchBar
+                              ? () => _openSettings(true)
+                              : null,
                           onLocationTap: _handleLocationTap,
                           onCompassTap: _handleCompassTap,
                           onZoomIn: () => _zoomBy(0.75),
@@ -1438,204 +1544,194 @@ class _UsacCampusMapState extends State<UsacCampusMap>
           );
         }
 
-        return Column(
+        // Vista móvil estilo Google Maps / Waze: mapa al 100% con barra
+        // flotante compacta, chips horizontales y controles mínimos.
+        return Stack(
           children: [
+            Positioned.fill(child: mapCanvas),
             if (currentRoute != null)
-              TurnByTurnBanner(
-                flushTop: true,
-                route: currentRoute,
-                theme: _effectiveTheme,
-                trackingState: _controller.navigationTrackingState,
-                onClose: () {
-                  _controller.clearRoute();
-                  widget.onClearRoute?.call();
-                },
+              Positioned(
+                top: 0.0,
+                left: 0.0,
+                right: 0.0,
+                child: TurnByTurnBanner(
+                  flushTop: widget.useTopSafeArea,
+                  showRouteMetrics: false,
+                  showLeadingIcon: false,
+                  route: currentRoute,
+                  theme: _effectiveTheme,
+                  trackingState: _controller.navigationTrackingState,
+                ),
               )
-            else if (widget.showControls)
-              CampusSearchOverlay(
-                isExpanded: _isSearchExpanded,
-                hasSelectionOrFilter: hasSelectionOrFilter,
-                searchController: _searchController,
-                searchFocusNode: _searchFocusNode,
-                results: searchResults,
-                showResultsInline: false,
-                theme: _effectiveTheme,
-                onExpandSearch: () {
-                  setState(() => _isSearchExpanded = true);
-                  _searchFocusNode.requestFocus();
-                },
-                onClearSelectionAndFilters: _clearSelectionAndFilters,
-                onQueryChanged: _onSearchQueryChanged,
-                onCloseSearch: _clearSearchQueryOnly,
-                onResultSelected: _onSearchResultSelected,
-                onOpenSettingsTap: () => _openSettings(false),
-                onToggleDarkMode: widget.onToggleDarkMode,
-              ),
-            Expanded(
-              child: Stack(
-                children: [
-                  mapCanvas,
-                  if (!isRouteActive &&
-                      widget.showControls &&
-                      searchResults.isNotEmpty)
-                    Positioned(
-                      top: 0.0,
-                      left: 0.0,
-                      right: 0.0,
-                      child: CampusSearchResultsList(
+            else if (widget.showControls &&
+                (widget.showSearchBar || widget.showCategoryChips))
+              Positioned(
+                top: 0.0,
+                left: 0.0,
+                right: 0.0,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.showSearchBar)
+                      CampusSearchOverlay(
+                        floating: true,
+                        useTopSafeArea: widget.useTopSafeArea,
+                        isExpanded: _isSearchExpanded,
+                        hasSelectionOrFilter:
+                            selectedBuilding != null || selectedPoi != null,
+                        searchController: _searchController,
+                        searchFocusNode: _searchFocusNode,
                         results: searchResults,
+                        showResultsInline: true,
                         theme: _effectiveTheme,
+                        onExpandSearch: () {
+                          setState(() => _isSearchExpanded = true);
+                          _searchFocusNode.requestFocus();
+                        },
+                        onClearSelectionAndFilters: _clearSelectionAndFilters,
+                        onQueryChanged: _onSearchQueryChanged,
+                        onCloseSearch: _clearSearchQueryOnly,
                         onResultSelected: _onSearchResultSelected,
+                        onOpenSettingsTap: widget.showSettingsButton
+                            ? () => _openSettings(false)
+                            : null,
+                        onToggleDarkMode: widget.showThemeToggle ? widget.onToggleDarkMode : null,
                       ),
-                    ),
-                  if (widget.showControls)
-                    Positioned(
-                      right: 12.0,
-                      bottom: bottomObstacleHeight + 14.0,
-                      child: SafeArea(
-                        top: false,
-                        bottom: false,
-                        child: CampusMapControls(
+                    if (widget.showCategoryChips && searchResults.isEmpty) ...[
+                      SizedBox(
+                        height: widget.showSearchBar ? 8.0 : 10.0,
+                      ),
+                      if (!widget.showSearchBar && widget.useTopSafeArea)
+                        SafeArea(
+                          bottom: false,
+                          child: CampusCategoryBar(
+                            floating: true,
+                            selectedCategory: _activeCategory,
+                            theme: _effectiveTheme,
+                            onCategorySelected: _selectCategory,
+                          ),
+                        )
+                      else
+                        CampusCategoryBar(
+                          floating: true,
+                          selectedCategory: _activeCategory,
                           theme: _effectiveTheme,
-                          isCompassHeadingUp: _controller.followUserHeading,
-                          mapRotationDegrees: currentMapRotation,
-                          onOpenSettingsTap:
-                              isRouteActive ? () => _openSettings(false) : null,
-                          onLocationTap: _handleLocationTap,
-                          onCompassTap: _handleCompassTap,
-                          onZoomIn: () => _zoomBy(0.75),
-                          onZoomOut: () => _zoomBy(-0.75),
+                          onCategorySelected: _selectCategory,
                         ),
-                      ),
-                    ),
-                  if (isRouteActive)
-                    Positioned(
-                      left: 0.0,
-                      right: 0.0,
-                      bottom: 0.0,
-                      child: Column(
-                        key: _routeCardKey,
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (widget.showControls &&
-                              _controller.alternativeRoutes.length > 1)
-                            _buildAlternativeRoutesBar(),
-                          if (widget.showControls)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                12.0,
-                                0.0,
-                                68.0,
-                                10.0,
-                              ),
-                              child: SafeArea(
-                                top: false,
-                                bottom: currentRoute == null,
-                                child: CampusNavigationModeSelector(
-                                  activeMode: _controller.navigationMode,
-                                  theme: _effectiveTheme,
-                                  hasCoveredPaths: _controller.hasCoveredPaths,
-                                  onModeSelected: _handleModeSelected,
-                                ),
-                              ),
-                            ),
-                          if (currentRoute != null)
-                            ActiveRouteSummaryCard(
-                              flushBottom: true,
-                              route: currentRoute,
-                              destinationName: selectedPoi?.name ??
-                                  selectedBuilding?.name ??
-                                  'Destino',
-                              trackingState:
-                                  _controller.navigationTrackingState,
-                              theme: _effectiveTheme,
-                              onRecenter: _handleLocationTap,
-                              onStopNavigation: () {
-                                _controller.clearRoute();
-                                widget.onClearRoute?.call();
-                              },
-                            ),
-                        ],
-                      ),
-                    )
-                  else if (widget.showControls)
-                    Positioned(
-                      left: 0.0,
-                      right: 0.0,
-                      bottom: 0.0,
-                      child: CampusExploreSheet(
-                        panelKey: _bottomPanelKey,
-                        headerTitle: exploreHeaderTitle,
-                        places: filteredPlaces,
-                        selectedBuildingId: selectedBuilding?.id,
-                        selectedPoiId: selectedPoi?.id,
-                        selectedCategory: _activeCategory,
-                        theme: _effectiveTheme,
-                        onCategorySelected: _selectCategory,
-                        onPlaceTapped: _onPlaceItemTapped,
-                        placeCardBuilder: widget.placeCardBuilder,
-                        onShowAllPressed: () => showAllCampusPlacesModal(
-                          context: context,
-                          title: exploreHeaderTitle,
-                          items: filteredPlaces,
-                          theme: _effectiveTheme,
-                          onPlaceSelected: _onPlaceItemTapped,
-                        ),
-                      ),
-                    ),
-                ],
+                    ],
+                  ],
+                ),
               ),
-            ),
+            if (widget.showControls && widget.showMapControls)
+              Positioned(
+                right: 12.0,
+                bottom: bottomObstacleHeight + 14.0,
+                child: SafeArea(
+                  top: false,
+                  bottom: false,
+                  child: CampusMapControls(
+                    theme: _effectiveTheme,
+                    isCompassHeadingUp: _controller.followUserHeading,
+                    mapRotationDegrees: currentMapRotation,
+                    showZoomControls: widget.showZoomControls ?? false,
+                    onOpenLayersSheet:
+                        widget.showLayersButton ? _openLayersSheet : null,
+                    onOpenSettingsTap: null,
+                    onLocationTap: isRouteActive ? null : _handleLocationTap,
+                    onCompassTap: _handleCompassTap,
+                    onZoomIn: () => _zoomBy(0.75),
+                    onZoomOut: () => _zoomBy(-0.75),
+                  ),
+                ),
+              ),
+            if (isRouteActive)
+              Positioned(
+                left: 0.0,
+                right: 0.0,
+                bottom: 0.0,
+                child: Column(
+                  key: _routeCardKey,
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (widget.showControls)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          12.0,
+                          0.0,
+                          12.0,
+                          8.0,
+                        ),
+                        child: SafeArea(
+                          top: false,
+                          bottom: currentRoute == null,
+                          child: CampusNavigationModeSelector(
+                            activeMode: _controller.navigationMode,
+                            theme: _effectiveTheme,
+                            hasCoveredPaths: _controller.hasCoveredPaths,
+                            onModeSelected: _handleModeSelected,
+                          ),
+                        ),
+                      ),
+                    if (currentRoute != null)
+                      ActiveRouteSummaryCard(
+                        flushBottom: true,
+                        route: currentRoute,
+                        destinationName: selectedPoi?.name ??
+                            selectedBuilding?.name ??
+                            'Destino',
+                        trackingState: _controller.navigationTrackingState,
+                        theme: _effectiveTheme,
+                        onRecenter: _handleLocationTap,
+                        onOpenSettings: widget.showSettingsButton
+                            ? () => _openSettings(false)
+                            : null,
+                        onStopNavigation: () {
+                          _controller.clearRoute();
+                          widget.onClearRoute?.call();
+                        },
+                      ),
+                  ],
+                ),
+              )
+            else if (showExplorePanel)
+              Positioned(
+                left: 0.0,
+                right: 0.0,
+                bottom: 0.0,
+                child: CampusExploreSheet(
+                  panelKey: _bottomPanelKey,
+                  headerTitle: exploreHeaderTitle,
+                  places: filteredPlaces,
+                  selectedBuildingId: selectedBuilding?.id,
+                  selectedPoiId: selectedPoi?.id,
+                  selectedCategory: _activeCategory,
+                  theme: _effectiveTheme,
+                  showCategoryBar: !widget.showCategoryChips,
+                  onClose: widget.showExploreSheet
+                      ? null
+                      : () {
+                          setState(() {
+                            _activeCategory = null;
+                            _showParkingAndAccessLayer = false;
+                          });
+                        },
+                  onCategorySelected: _selectCategory,
+                  onPlaceTapped: _onPlaceItemTapped,
+                  placeCardBuilder: widget.placeCardBuilder,
+                  onShowAllPressed: () => showAllCampusPlacesModal(
+                    context: context,
+                    title: exploreHeaderTitle,
+                    items: filteredPlaces,
+                    theme: _effectiveTheme,
+                    onPlaceSelected: _onPlaceItemTapped,
+                  ),
+                ),
+              ),
           ],
         );
       },
-    );
-  }
-
-  Widget _buildAlternativeRoutesBar() {
-    final alternatives = _controller.alternativeRoutes;
-    final radius = _effectiveTheme.controlBorderRadius;
-    return SizedBox(
-      height: 40.0,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12.0),
-        itemCount: alternatives.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8.0),
-        itemBuilder: (context, index) {
-          final alt = alternatives[index];
-          final isSelected = identical(_controller.currentRoute, alt) ||
-              _controller.currentRoute?.mode == alt.mode;
-          final label = switch (alt.mode) {
-            NavigationMode.pedestrian => 'Peatonal',
-            NavigationMode.accessible => 'Accesible',
-            NavigationMode.covered => 'Techada',
-            NavigationMode.vehicle => 'Vehicular',
-          };
-          final mins = alt.estimatedTimeMinutes.ceil();
-          return ChoiceChip(
-            label: Text(
-              '$label · $mins min · ${alt.totalDistance.round()} m',
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w600,
-                color: isSelected
-                    ? _effectiveTheme.onPrimaryColor
-                    : _effectiveTheme.textPrimaryColor,
-              ),
-            ),
-            selected: isSelected,
-            selectedColor: _effectiveTheme.primaryColor,
-            backgroundColor: _effectiveTheme.surfaceMutedColor,
-            side: BorderSide.none,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(radius),
-            ),
-            onSelected: (_) => _controller.selectAlternativeRoute(alt),
-          );
-        },
-      ),
     );
   }
 }

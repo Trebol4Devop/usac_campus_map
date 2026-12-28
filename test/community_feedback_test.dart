@@ -50,7 +50,7 @@ void main() {
       final tier5 = config.resolveTier(4.8);
       expect(tier5?.code, equals('excelente'));
       expect(tier5?.label, equals('Excelente'));
-      expect(tier5?.emoji, equals('✨'));
+      expect(tier5?.emoji, isEmpty);
 
       final tier4 = config.resolveTier(4.0);
       expect(tier4?.code, equals('muy_bueno'));
@@ -121,7 +121,7 @@ void main() {
     late CampusCommunityRepository repo;
 
     setUp(() {
-      repo = CampusCommunityRepository.isolated();
+      repo = CampusCommunityRepository.isolated(seedMockData: true);
     });
 
     test('Retrieves initial mock aggregates and reviews for T-3 and Sanitarios',
@@ -208,7 +208,7 @@ void main() {
   });
 
   group('Presentation Widgets (Reviews & PoiDetailSheet)', () {
-    testWidgets('RatingClassificationBadge renders emoji and tags correctly',
+    testWidgets('RatingClassificationBadge renders label and tags without emojis',
         (tester) async {
       final config = RatingClassificationConfig.defaultSanitarios();
 
@@ -224,15 +224,14 @@ void main() {
         ),
       );
 
-      expect(find.text('✨'), findsOneWidget);
       expect(find.text('Excelente'), findsOneWidget);
-      expect(find.text('💧 Agua corriente · 5'), findsOneWidget);
-      expect(find.text('🧻 Papel higiénico · 4'), findsOneWidget);
+      expect(find.text('Agua corriente · 5'), findsOneWidget);
+      expect(find.text('Papel higiénico · 4'), findsOneWidget);
     });
 
     testWidgets('PoiDetailSheet displays tabs and allows switching to reviews',
         (tester) async {
-      final repo = CampusCommunityRepository.isolated();
+      final repo = CampusCommunityRepository.isolated(seedMockData: true);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -264,7 +263,7 @@ void main() {
 
     testWidgets('PoiDetailSheet renders classification badge when POI has classification',
         (tester) async {
-      final repo = CampusCommunityRepository.isolated();
+      final repo = CampusCommunityRepository.isolated(seedMockData: true);
 
       await tester.pumpWidget(
         MaterialApp(
@@ -281,7 +280,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Sanitarios Hombres Nivel 1'), findsOneWidget);
-      expect(find.text('✨'), findsOneWidget);
       expect(find.text('Excelente'), findsOneWidget);
     });
   });
