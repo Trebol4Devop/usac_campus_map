@@ -116,9 +116,7 @@ class CampusIncidentReportSheet {
                     controller: titleController,
                     style: TextStyle(color: theme.textPrimaryColor),
                     decoration: InputDecoration(
-                      labelText: 'Título',
-                      hintText: selectedType.label,
-                      labelStyle: theme.subtitleTextStyle,
+                      hintText: 'Título (opcional)',
                       hintStyle: theme.subtitleTextStyle,
                       filled: true,
                       fillColor: theme.surfaceMutedColor,
@@ -139,9 +137,7 @@ class CampusIncidentReportSheet {
                     style: TextStyle(color: theme.textPrimaryColor),
                     maxLines: 2,
                     decoration: InputDecoration(
-                      labelText: 'Detalles',
-                      hintText: 'Ej. Paso bloqueado',
-                      labelStyle: theme.subtitleTextStyle,
+                      hintText: 'Detalles (opcional)',
                       hintStyle: theme.subtitleTextStyle,
                       filled: true,
                       fillColor: theme.surfaceMutedColor,
