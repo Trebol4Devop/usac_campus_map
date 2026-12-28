@@ -1029,5 +1029,137 @@ void main() {
 
       controller.dispose();
     });
+
+    testWidgets(
+        'Tapping Cómo llegar with active GPS still opens CampusOriginPickerSheet showing Mi ubicación and buildings',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final repo = CampusDataRepository()
+        ..loadFromJson(
+          boundaryJson: {'type': 'FeatureCollection', 'features': []},
+          buildingsJson: {
+            'type': 'FeatureCollection',
+            'features': [
+              {
+                'type': 'Feature',
+                'properties': {
+                  'id': 't-1',
+                  'name': 'Edificio T-1',
+                  'code': 'T-1',
+                  'category': 'faculty',
+                  'floors_count': 1,
+                  'entrances': [
+                    {
+                      'id': 't-1-e0',
+                      'name': 'Puerta Principal',
+                      'lat': 14.5884,
+                      'lng': -90.5532,
+                      'nearest_node_id': 'n_t1',
+                    },
+                  ],
+                },
+                'geometry': {
+                  'type': 'Polygon',
+                  'coordinates': [
+                    [
+                      [-90.5534, 14.5885],
+                      [-90.5530, 14.5885],
+                      [-90.5530, 14.5882],
+                      [-90.5534, 14.5882],
+                      [-90.5534, 14.5885],
+                    ]
+                  ],
+                },
+              },
+              {
+                'type': 'Feature',
+                'properties': {
+                  'id': 't-3',
+                  'name': 'Edificio T-3',
+                  'code': 'T-3',
+                  'category': 'faculty',
+                  'floors_count': 1,
+                  'entrances': [
+                    {
+                      'id': 't-3-e0',
+                      'name': 'Puerta Principal',
+                      'lat': 14.5868,
+                      'lng': -90.5518,
+                      'nearest_node_id': 'n_t3',
+                    },
+                  ],
+                },
+                'geometry': {
+                  'type': 'Polygon',
+                  'coordinates': [
+                    [
+                      [-90.5520, 14.5870],
+                      [-90.5516, 14.5870],
+                      [-90.5516, 14.5866],
+                      [-90.5520, 14.5866],
+                      [-90.5520, 14.5870],
+                    ]
+                  ],
+                },
+              },
+            ],
+          },
+          graphJson: {
+            'nodes': [
+              {'id': 'n_t3', 'lat': 14.5868, 'lng': -90.5518},
+              {'id': 'n_t1', 'lat': 14.5884, 'lng': -90.5532},
+            ],
+            'edges': [
+              {
+                'source': 'n_t3',
+                'target': 'n_t1',
+                'weight': 200.0,
+                'type': 'walkway',
+              },
+            ],
+          },
+          poisJson: {'buildings': []},
+        );
+
+      final controller = UsacCampusMapController(repository: repo);
+      controller.updateUserLocation(const LatLng(14.5872, -90.5535));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: UsacCampusMap(
+              controller: controller,
+              theme: const UsacMapTheme(offlineOnly: true),
+              showExploreSheet: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('Edificio T-1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Cómo llegar'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Cómo llegar'));
+      await tester.tap(find.text('Cómo llegar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Origen'), findsOneWidget);
+      expect(find.text('Mi ubicación'), findsOneWidget);
+      expect(find.text('Edificio T-3'), findsWidgets);
+
+      await tester.tap(find.text('Mi ubicación'));
+      await tester.pumpAndSettle();
+
+      expect(controller.currentRoute, isNotNull);
+      expect(tester.takeException(), isNull);
+
+      controller.dispose();
+    });
   });
 }

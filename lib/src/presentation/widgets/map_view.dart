@@ -669,7 +669,7 @@ class _UsacCampusMapState extends State<UsacCampusMap>
     if (destId == null) return;
 
     var userLoc = _controller.userLocation;
-    if (!forceOriginPicker && userLoc == null) {
+    if (userLoc == null) {
       await _updateCurrentPosition();
       userLoc = _controller.userLocation;
     }
@@ -749,6 +749,7 @@ class _UsacCampusMapState extends State<UsacCampusMap>
         building: building,
         poi: poi,
         mode: mode,
+        forceOriginPicker: true,
         popModal: true,
       ),
       onNavigateWithCustomOrigin: (mode) => _navigateToDestination(
@@ -1384,6 +1385,7 @@ class _UsacCampusMapState extends State<UsacCampusMap>
                     building: selectedBuilding,
                     poi: selectedPoi,
                     mode: mode,
+                    forceOriginPicker: true,
                     popModal: false,
                   ),
                   onNavigateWithCustomOrigin: (mode) =>
