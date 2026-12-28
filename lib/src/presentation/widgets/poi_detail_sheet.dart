@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart' hide NavigationMode;
 import 'package:latlong2/latlong.dart';
 
@@ -65,7 +67,7 @@ class PoiDetailSheet extends StatefulWidget {
       context: context,
       theme: theme,
       dialogMaxWidth: 480.0,
-      dialogMaxHeight: 640.0,
+      dialogMaxHeight: 460.0,
       builder: (ctx) => StatefulBuilder(
         builder: (modalCtx, setModalState) {
           var modalFloor = currentFloor;
@@ -146,7 +148,6 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
   @override
   Widget build(BuildContext context) {
     final title = _targetName;
-    final code = widget.poi?.code ?? widget.building?.code ?? '';
     final category = _targetCategory;
     final radius = widget.theme.controlBorderRadius;
     final activeFloor = widget.onFloorSelected != null
@@ -168,96 +169,43 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
       controller: _tabController,
       children: [
         SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16.0, 14.0, 16.0, 20.0),
+          padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 18.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (widget.building != null &&
-                  widget.building!.floorsCount > 1 &&
-                  widget.onFloorSelected != null) ...[
-                Text(
-                  'Nivel',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: widget.theme.textSecondaryColor,
-                  ),
-                ),
-                const SizedBox(height: 8.0),
-                Wrap(
-                  spacing: 6.0,
-                  runSpacing: 6.0,
-                  children: List.generate(
-                    widget.building!.floorsCount,
-                    (index) {
-                      final level = index + 1;
-                      final selected = activeFloor == level;
-                      return Material(
-                        color: selected
-                            ? widget.theme.primaryColor
-                            : widget.theme.surfaceMutedColor,
-                        borderRadius: BorderRadius.circular(radius),
-                        child: InkWell(
-                          onTap: () {
-                            setState(() => _localFloor = level);
-                            widget.onFloorSelected!(level);
-                          },
-                          borderRadius: BorderRadius.circular(radius),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 11.0,
-                              vertical: 6.0,
-                            ),
-                            child: Text(
-                              'Nivel $level',
-                              style: TextStyle(
-                                fontSize: 12.0,
-                                fontWeight: FontWeight.w600,
-                                color: selected
-                                    ? widget.theme.onPrimaryColor
-                                    : widget.theme.textPrimaryColor,
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-                const SizedBox(height: 14.0),
-              ],
               if (floorPois.isNotEmpty) ...[
-                Text(
-                  'Nivel $activeFloor',
-                  style: TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w600,
-                    color: widget.theme.textSecondaryColor,
-                  ),
-                ),
-                const SizedBox(height: 8.0),
                 Wrap(
-                  spacing: 12.0,
+                  spacing: 8.0,
                   runSpacing: 6.0,
                   children: floorPois.map((p) {
-                    return Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          CampusUiIcons.categoryIcon(p.category),
-                          size: 14.0,
-                          color: widget.theme.textSecondaryColor,
-                        ),
-                        const SizedBox(width: 5.0),
-                        Text(
-                          stripCampusParenthetical(p.name),
-                          style: TextStyle(
-                            fontSize: 12.0,
-                            fontWeight: FontWeight.w500,
-                            color: widget.theme.textPrimaryColor,
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9.0,
+                        vertical: 5.0,
+                      ),
+                      decoration: BoxDecoration(
+                        color: widget.theme.surfaceMutedColor,
+                        borderRadius: BorderRadius.circular(radius),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            CampusUiIcons.categoryIcon(p.category),
+                            size: 13.5,
+                            color: widget.theme.textSecondaryColor,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 5.0),
+                          Text(
+                            stripCampusParenthetical(p.name),
+                            style: TextStyle(
+                              fontSize: 12.0,
+                              fontWeight: FontWeight.w500,
+                              color: widget.theme.textPrimaryColor,
+                            ),
+                          ),
+                        ],
+                      ),
                     );
                   }).toList(),
                 ),
@@ -267,108 +215,50 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
                 Text(
                   'Accesos',
                   style: TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 12.0,
                     fontWeight: FontWeight.w600,
                     color: widget.theme.textSecondaryColor,
                   ),
                 ),
                 const SizedBox(height: 6.0),
-                ...widget.building!.entrances.map(
-                  (e) => Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 2.0),
-                    child: Row(
-                      children: [
-                        Icon(
-                          CampusUiIcons.door,
-                          size: 15.0,
-                          color: widget.theme.textSecondaryColor,
-                        ),
-                        const SizedBox(width: 6.0),
-                        Expanded(
-                          child: Text(
+                Wrap(
+                  spacing: 8.0,
+                  runSpacing: 6.0,
+                  children: widget.building!.entrances.map((e) {
+                    return Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9.0,
+                        vertical: 5.0,
+                      ),
+                      decoration: BoxDecoration(
+                        color: widget.theme.surfaceMutedColor,
+                        borderRadius: BorderRadius.circular(radius),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            CampusUiIcons.door,
+                            size: 13.5,
+                            color: widget.theme.textSecondaryColor,
+                          ),
+                          const SizedBox(width: 5.0),
+                          Text(
                             stripCampusParenthetical(e.name),
                             style: TextStyle(
-                              fontSize: 12.5,
+                              fontSize: 12.0,
                               color: widget.theme.textPrimaryColor,
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16.0),
-              ],
-              Row(
-                children: [
-                  Expanded(
-                    child: FilledButton.icon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: widget.theme.primaryColor,
-                        foregroundColor: widget.theme.onPrimaryColor,
-                        padding: const EdgeInsets.symmetric(vertical: 12.0),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(radius),
-                        ),
+                        ],
                       ),
-                      icon: const Icon(CampusUiIcons.walk, size: 18.0),
-                      label: const Text(
-                        'Cómo llegar',
-                        style: TextStyle(fontWeight: FontWeight.bold),
-                      ),
-                      onPressed: () {
-                        widget.onNavigate?.call(NavigationMode.pedestrian);
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 6.0),
-                  IconButton(
-                    style: IconButton.styleFrom(
-                      foregroundColor: widget.hasCoveredPaths
-                          ? widget.theme.textPrimaryColor
-                          : widget.theme.textSecondaryColor
-                              .withValues(alpha: 0.45),
-                    ),
-                    tooltip: widget.hasCoveredPaths
-                        ? 'Ruta techada'
-                        : 'Ruta techada no disponible',
-                    icon: const Icon(CampusUiIcons.covered, size: 18.0),
-                    onPressed: widget.hasCoveredPaths
-                        ? () => widget.onNavigate?.call(NavigationMode.covered)
-                        : null,
-                  ),
-                  IconButton(
-                    style: IconButton.styleFrom(
-                      foregroundColor: widget.theme.textPrimaryColor,
-                    ),
-                    tooltip: 'Ruta accesible',
-                    icon: const Icon(CampusUiIcons.accessible, size: 18.0),
-                    onPressed: () {
-                      widget.onNavigate?.call(NavigationMode.accessible);
-                    },
-                  ),
-                ],
-              ),
-              if (widget.onNavigateWithCustomOrigin != null) ...[
-                const SizedBox(height: 6.0),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    style: TextButton.styleFrom(
-                      foregroundColor: widget.theme.primaryColor,
-                      padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                    ),
-                    onPressed: () {
-                      widget.onNavigateWithCustomOrigin
-                          ?.call(NavigationMode.pedestrian);
-                    },
-                    icon: const Icon(CampusUiIcons.origin, size: 17.0),
-                    label: const Text('Cambiar origen'),
-                  ),
+                    );
+                  }).toList(),
                 ),
+                const SizedBox(height: 12.0),
               ],
               if (widget.footer != null) ...[
-                const SizedBox(height: 14.0),
+                const SizedBox(height: 4.0),
                 widget.footer!,
               ],
             ],
@@ -388,6 +278,11 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
       ],
     );
 
+    final subtitleParts = <String>[
+      if (widget.building != null && widget.building!.floorsCount > 1)
+        '${widget.building!.floorsCount} niveles',
+    ];
+
     final content = SafeArea(
       top: false,
       child: Column(
@@ -395,16 +290,9 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!widget.embedded)
-            Center(
-              child: Container(
-                width: 36.0,
-                height: 3.0,
-                margin: const EdgeInsets.only(top: 10.0, bottom: 10.0),
-                decoration: BoxDecoration(
-                  color: widget.theme.borderColor,
-                  borderRadius: BorderRadius.circular(2.0),
-                ),
-              ),
+            CampusSheetDragHandle(
+              theme: widget.theme,
+              onClose: widget.onClose ?? () => Navigator.of(context).maybePop(),
             )
           else
             const SizedBox(height: 12.0),
@@ -418,7 +306,7 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
                   child: Icon(
                     CampusUiIcons.categoryIcon(category),
                     color: widget.theme.primaryColor,
-                    size: 21.0,
+                    size: 20.0,
                   ),
                 ),
                 const SizedBox(width: 10.0),
@@ -430,68 +318,63 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
                         title,
                         style: TextStyle(
                           fontSize: 16.0,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: FontWeight.w700,
                           color: widget.theme.textPrimaryColor,
                         ),
                       ),
-                      const SizedBox(height: 4.0),
-                      Wrap(
-                        spacing: 8.0,
-                        runSpacing: 4.0,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          if (code.isNotEmpty)
-                            Text(
-                              code,
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                                color: widget.theme.primaryColor,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                          if (widget.building != null)
-                            Text(
-                              '${widget.building!.floorsCount} niveles',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                color: widget.theme.textSecondaryColor,
-                              ),
-                            ),
-                          if (_classification.tiers.isNotEmpty &&
-                              aggregate.totalReviews > 0)
-                            RatingClassificationBadge(
-                              averageRating: aggregate.averageRating,
-                              config: _classification,
-                              compact: true,
-                            )
-                          else if (aggregate.totalReviews > 0)
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  CampusUiIcons.starFilled,
-                                  size: 13.0,
-                                  color: Colors.amber.shade700,
+                      if (subtitleParts.isNotEmpty ||
+                          aggregate.totalReviews > 0) ...[
+                        const SizedBox(height: 3.0),
+                        Wrap(
+                          spacing: 8.0,
+                          runSpacing: 4.0,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (subtitleParts.isNotEmpty)
+                              Text(
+                                subtitleParts.join(' · '),
+                                style: TextStyle(
+                                  fontSize: 12.0,
+                                  fontWeight: FontWeight.w500,
+                                  color: widget.theme.textSecondaryColor,
                                 ),
-                                const SizedBox(width: 3.0),
-                                Text(
-                                  aggregate.averageRating.toStringAsFixed(1),
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: widget.theme.textPrimaryColor,
+                              ),
+                            if (_classification.tiers.isNotEmpty &&
+                                aggregate.totalReviews > 0)
+                              RatingClassificationBadge(
+                                averageRating: aggregate.averageRating,
+                                config: _classification,
+                                compact: true,
+                              )
+                            else if (aggregate.totalReviews > 0)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    CampusUiIcons.starFilled,
+                                    size: 13.0,
+                                    color: Colors.amber.shade700,
                                   ),
-                                ),
-                              ],
-                            ),
-                        ],
-                      ),
+                                  const SizedBox(width: 3.0),
+                                  Text(
+                                    aggregate.averageRating.toStringAsFixed(1),
+                                    style: TextStyle(
+                                      fontSize: 12.0,
+                                      fontWeight: FontWeight.w700,
+                                      color: widget.theme.textPrimaryColor,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
-                if (!widget.embedded)
+                if (widget.onClose != null || !widget.embedded)
                   IconButton(
+                    visualDensity: VisualDensity.compact,
                     tooltip: 'Cerrar',
                     icon: Icon(
                       CampusUiIcons.close,
@@ -504,17 +387,42 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
               ],
             ),
           ),
-          const SizedBox(height: 6.0),
+          // Acción principal limpia: los modos se eligen en la barra de ruta
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 4.0),
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                backgroundColor: widget.theme.primaryColor,
+                foregroundColor: widget.theme.onPrimaryColor,
+                padding: const EdgeInsets.symmetric(vertical: 10.0),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20.0),
+                ),
+              ),
+              icon: const Icon(CampusUiIcons.walk, size: 17.0),
+              label: const Text(
+                'Cómo llegar',
+                style: TextStyle(
+                  fontSize: 13.0,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              onPressed: () {
+                widget.onNavigate?.call(NavigationMode.pedestrian);
+              },
+            ),
+          ),
+          const SizedBox(height: 4.0),
           TabBar(
             controller: _tabController,
             labelColor: widget.theme.primaryColor,
             unselectedLabelColor: widget.theme.textSecondaryColor,
             indicatorColor: widget.theme.primaryColor,
             indicatorWeight: 2.0,
-            dividerColor: widget.theme.borderColor.withValues(alpha: 0.5),
+            dividerColor: Colors.transparent,
             labelStyle: const TextStyle(
               fontSize: 12.5,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w700,
             ),
             tabs: [
               const Tab(text: 'Detalles'),
@@ -541,7 +449,9 @@ class _PoiDetailSheetState extends State<PoiDetailSheet>
     }
 
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: mediaHeight * 0.82),
+      constraints: BoxConstraints(
+        maxHeight: math.min(mediaHeight * 0.48, 380.0),
+      ),
       child: Material(
         color: widget.theme.surfaceColor,
         shape: RoundedRectangleBorder(

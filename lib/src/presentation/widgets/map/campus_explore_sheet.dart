@@ -29,6 +29,8 @@ class CampusExploreSheet extends StatelessWidget {
   final ValueChanged<CampusCategoryItem?> onCategorySelected;
   final ValueChanged<CampusPlaceItem> onPlaceTapped;
   final VoidCallback onShowAllPressed;
+  final VoidCallback? onClose;
+  final bool showCategoryBar;
   final CampusPlaceCardBuilder? placeCardBuilder;
 
   const CampusExploreSheet({
@@ -43,6 +45,8 @@ class CampusExploreSheet extends StatelessWidget {
     required this.onCategorySelected,
     required this.onPlaceTapped,
     required this.onShowAllPressed,
+    this.onClose,
+    this.showCategoryBar = true,
     this.placeCardBuilder,
   });
 
@@ -55,9 +59,6 @@ class CampusExploreSheet extends StatelessWidget {
         borderRadius: BorderRadius.vertical(
           top: Radius.circular(theme.sheetBorderRadius),
         ),
-        border: Border(
-          top: BorderSide(color: theme.borderColor),
-        ),
         boxShadow: theme.floatingShadow,
       ),
       child: SafeArea(
@@ -66,62 +67,11 @@ class CampusExploreSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Center(
-              child: Container(
-                width: 36.0,
-                height: 3.0,
-                margin: const EdgeInsets.only(top: 8.0, bottom: 6.0),
-                decoration: BoxDecoration(
-                  color: theme.borderColor,
-                  borderRadius: BorderRadius.circular(2.0),
-                ),
-              ),
+            CampusSheetDragHandle(
+              theme: theme,
+              onClose: onClose,
+              showCloseButton: onClose != null,
             ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14.0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            headerTitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.titleTextStyle,
-                          ),
-                        ),
-                        const SizedBox(width: 8.0),
-                        Text(
-                          '${places.length}',
-                          style: theme.subtitleTextStyle.copyWith(
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  TextButton(
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(44.0, 34.0),
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
-                    ),
-                    onPressed: places.isEmpty ? null : onShowAllPressed,
-                    child: Text(
-                      'Todos',
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: theme.selectedPinColor,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 6.0),
             if (places.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(
@@ -135,7 +85,7 @@ class CampusExploreSheet extends StatelessWidget {
               )
             else
               SizedBox(
-                height: 142.0,
+                height: 96.0,
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 14.0),
@@ -164,12 +114,15 @@ class CampusExploreSheet extends StatelessWidget {
                   },
                 ),
               ),
-            const SizedBox(height: 8.0),
-            CampusCategoryBar(
-              selectedCategory: selectedCategory,
-              theme: theme,
-              onCategorySelected: onCategorySelected,
-            ),
+            if (showCategoryBar) ...[
+              const SizedBox(height: 8.0),
+              CampusCategoryBar(
+                selectedCategory: selectedCategory,
+                theme: theme,
+                onCategorySelected: onCategorySelected,
+              ),
+            ] else
+              const SizedBox(height: 12.0),
           ],
         ),
       ),
@@ -240,7 +193,6 @@ Future<void> showAllCampusPlacesModal({
                   ],
                 ),
               ),
-              Divider(height: 1.0, color: theme.borderColor),
               Expanded(
                 child: ListView.separated(
                   padding: const EdgeInsets.symmetric(

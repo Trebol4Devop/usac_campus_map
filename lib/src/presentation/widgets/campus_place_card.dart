@@ -54,172 +54,100 @@ class CampusPlaceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final avgRating = item.rating?.averageRating ?? 0.0;
     final totalReviews = item.rating?.totalReviews ?? 0;
-    final tintColor = _categoryTintColor(item.category);
+    final subtitle = _buildSubtitle();
     final radius = theme.controlBorderRadius;
 
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        width: 168.0,
-        height: 142.0,
+        width: 172.0,
+        height: 96.0,
+        padding: const EdgeInsets.all(11.0),
         decoration: BoxDecoration(
-          color: theme.surfaceColor,
+          color: isSelected
+              ? theme.primaryColor.withValues(alpha: 0.10)
+              : theme.surfaceMutedColor,
           borderRadius: BorderRadius.circular(radius),
-          border: Border.all(
-            color: isSelected ? theme.selectedPinColor : theme.borderColor,
-            width: isSelected ? 1.8 : 1.0,
-          ),
-          boxShadow: theme.cardShadow,
         ),
-        clipBehavior: Clip.antiAlias,
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Container(
-              height: 42.0,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10.0,
-                vertical: 6.0,
-              ),
-              color: theme.surfaceMutedColor,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Icon(
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1.0),
+                  child: Icon(
                     CampusUiIcons.categoryIcon(item.category),
-                    color: isSelected ? theme.selectedPinColor : tintColor,
-                    size: 18.0,
+                    color:
+                        isSelected ? theme.primaryColor : theme.textSecondaryColor,
+                    size: 16.0,
                   ),
-                  const SizedBox(width: 6.0),
-                  Expanded(
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (item.code.isNotEmpty)
-                          Flexible(
-                            child: Text(
-                              item.code,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                                color: theme.textSecondaryColor,
-                              ),
-                            ),
-                          ),
-                        if (totalReviews > 0) ...[
-                          const SizedBox(width: 6.0),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                CampusUiIcons.starFilled,
-                                size: 11.0,
-                                color: Colors.amber.shade700,
-                              ),
-                              const SizedBox(width: 2.0),
-                              Text(
-                                avgRating.toStringAsFixed(1),
-                                style: TextStyle(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w700,
-                                  color: theme.textPrimaryColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
+                ),
+                const SizedBox(width: 7.0),
+                Expanded(
+                  child: Text(
+                    stripCampusParenthetical(item.name),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.cardTitleTextStyle.copyWith(
+                      fontSize: 12.5,
+                      height: 1.2,
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(10.0, 8.0, 10.0, 8.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      stripCampusParenthetical(item.name),
-                      maxLines: 2,
+            if (subtitle.isNotEmpty || totalReviews > 0)
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      subtitle,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.cardTitleTextStyle.copyWith(
-                        fontSize: 12.5,
-                        height: 1.2,
+                      style: theme.subtitleTextStyle.copyWith(fontSize: 11.0),
+                    ),
+                  ),
+                  if (totalReviews > 0) ...[
+                    const SizedBox(width: 6.0),
+                    Icon(
+                      CampusUiIcons.starFilled,
+                      size: 11.0,
+                      color: Colors.amber.shade700,
+                    ),
+                    const SizedBox(width: 2.0),
+                    Text(
+                      avgRating.toStringAsFixed(1),
+                      style: TextStyle(
+                        fontSize: 11.0,
+                        fontWeight: FontWeight.w700,
+                        color: theme.textPrimaryColor,
                       ),
                     ),
-                    Row(
-                      children: [
-                        Icon(
-                          item.distanceMeters != null
-                              ? CampusUiIcons.walk
-                              : CampusUiIcons.mapPin,
-                          size: 12.0,
-                          color: theme.textSecondaryColor,
-                        ),
-                        const SizedBox(width: 4.0),
-                        Expanded(
-                          child: Text(
-                            _buildSubtitle(),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.subtitleTextStyle.copyWith(
-                              fontSize: 11.0,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
                   ],
-                ),
+                ],
               ),
-            ),
           ],
         ),
       ),
     );
   }
 
-  Color _categoryTintColor(String category) {
-    switch (category.toLowerCase()) {
-      case 'faculty':
-        return theme.primaryColor;
-      case 'library':
-      case 'bibliotecas':
-        return const Color(0xFF0F766E);
-      case 'cafeterias':
-        return const Color(0xFFD97706);
-      case 'parking':
-        return const Color(0xFF475569);
-      case 'sports':
-        return const Color(0xFFEA580C);
-      case 'green_area':
-      case 'garden':
-      case 'park':
-        return const Color(0xFF15803D);
-      default:
-        return theme.selectedPinColor;
-    }
-  }
-
   String _buildSubtitle() {
     if (item.distanceMeters != null) {
       final meters = item.distanceMeters!.round();
       final mins = (meters / 75.0).ceil().clamp(1, 99);
-      return '$meters m • ~$mins min';
+      return '$meters m · $mins min';
     }
     if (item.poi != null && item.building != null) {
-      return '${stripCampusParenthetical(item.building!.name)} · Nivel ${item.poi!.floorLevel}';
+      return stripCampusParenthetical(item.building!.name);
     }
     if (item.building != null && item.building!.floorsCount > 1) {
       return '${item.building!.floorsCount} niveles';
     }
-    return item.category.toUpperCase();
+    return '';
   }
 }
