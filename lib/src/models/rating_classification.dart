@@ -24,7 +24,7 @@ class RatingTierItem {
     return RatingTierItem(
       code: json['code'] as String? ?? '',
       label: json['label'] as String? ?? '',
-      emoji: json['emoji'] as String? ?? '⭐',
+      emoji: json['emoji'] as String? ?? '',
       colorHex: (json['color_hex'] as num?)?.toInt() ?? 0xFF3B82F6,
       description: json['description'] as String? ?? '',
       minRating: (json['min_rating'] as num?)?.toDouble() ?? 0.0,
@@ -85,7 +85,7 @@ class RatingClassificationConfig {
         RatingTierItem(
           code: 'excelente',
           label: 'Excelente',
-          emoji: '✨',
+          emoji: '',
           colorHex: 0xFF10B981, // Esmeralda
           description:
               'Instalaciones impecables, agua constante, jabón y papel disponibles.',
@@ -94,7 +94,7 @@ class RatingClassificationConfig {
         RatingTierItem(
           code: 'muy_bueno',
           label: 'Muy Bueno',
-          emoji: '👍',
+          emoji: '',
           colorHex: 0xFF3B82F6, // Azul
           description:
               'Muy buen estado higiénico, agua disponible y pestillos funcionales.',
@@ -103,7 +103,7 @@ class RatingClassificationConfig {
         RatingTierItem(
           code: 'aceptable',
           label: 'Aceptable',
-          emoji: '👌',
+          emoji: '',
           colorHex: 0xFF84CC16, // Lima
           description: 'Higiene básica y servicio de agua disponible.',
           minRating: 3.0,
@@ -111,7 +111,7 @@ class RatingClassificationConfig {
         RatingTierItem(
           code: 'regular',
           label: 'Regular',
-          emoji: '⚠️',
+          emoji: '',
           colorHex: 0xFFEA580C, // Naranja
           description: 'Requiere atención: puede faltar agua, jabón o papel.',
           minRating: 2.0,
@@ -119,7 +119,7 @@ class RatingClassificationConfig {
         RatingTierItem(
           code: 'deficiente',
           label: 'Deficiente',
-          emoji: '⛔',
+          emoji: '',
           colorHex: 0xFFDC2626, // Rojo
           description:
               'Higiene o suministros deficientes. Requiere mantenimiento urgente.',
@@ -134,11 +134,11 @@ class RatingClassificationConfig {
         'is_clean',
       ],
       tagLabels: {
-        'has_water': '💧 Agua corriente',
-        'has_paper': '🧻 Papel higiénico',
-        'has_soap': '🧼 Jabón de manos',
-        'door_locks': '🔒 Pestillo seguro',
-        'is_clean': '✨ Limpio',
+        'has_water': 'Agua corriente',
+        'has_paper': 'Papel higiénico',
+        'has_soap': 'Jabón de manos',
+        'door_locks': 'Pestillo seguro',
+        'is_clean': 'Limpio',
       },
     );
   }
@@ -152,7 +152,7 @@ class RatingClassificationConfig {
         RatingTierItem(
           code: 'excelente',
           label: 'Excelente',
-          emoji: '⭐',
+          emoji: '',
           colorHex: 0xFFF59E0B, // Ámbar
           description:
               'Instalaciones de alto nivel, excelente iluminación y conectividad.',
@@ -161,7 +161,7 @@ class RatingClassificationConfig {
         RatingTierItem(
           code: 'muy_bueno',
           label: 'Muy Bueno',
-          emoji: '👍',
+          emoji: '',
           colorHex: 0xFF10B981,
           description: 'Ambiente agradable y adecuado para el estudio.',
           minRating: 3.5,
@@ -169,7 +169,7 @@ class RatingClassificationConfig {
         RatingTierItem(
           code: 'aceptable',
           label: 'Aceptable',
-          emoji: '👌',
+          emoji: '',
           colorHex: 0xFF3B82F6,
           description: 'Cumple los requerimientos básicos.',
           minRating: 2.5,
@@ -177,7 +177,7 @@ class RatingClassificationConfig {
         RatingTierItem(
           code: 'por_mejorar',
           label: 'Por Mejorar',
-          emoji: '⚠️',
+          emoji: '',
           colorHex: 0xFFEA580C,
           description: 'Requiere mejoras en infraestructura o servicios.',
           minRating: 0.0,
@@ -191,11 +191,11 @@ class RatingClassificationConfig {
         'accessible',
       ],
       tagLabels: {
-        'has_wifi': '📶 Buen WiFi',
-        'has_power_outlets': '🔌 Tomacorrientes',
-        'good_lighting': '💡 Buena iluminación',
-        'quiet_area': '🤫 Área silenciosa',
-        'accessible': '♿ Accesible',
+        'has_wifi': 'Buen WiFi',
+        'has_power_outlets': 'Tomacorrientes',
+        'good_lighting': 'Buena iluminación',
+        'quiet_area': 'Área silenciosa',
+        'accessible': 'Accesible',
       },
     );
   }

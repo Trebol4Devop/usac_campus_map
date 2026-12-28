@@ -20,6 +20,9 @@ void main() {
     final graphJson = jsonDecode(
       File('assets/graph/campus_graph.json').readAsStringSync(),
     ) as Map<String, dynamic>;
+    final graphOverridesJson = jsonDecode(
+      File('assets/graph/campus_graph_overrides.json').readAsStringSync(),
+    ) as Map<String, dynamic>;
     final poisJson = jsonDecode(
       File('assets/pois/usac_pois_and_indoors.json').readAsStringSync(),
     ) as Map<String, dynamic>;
@@ -30,6 +33,7 @@ void main() {
       buildingsJson: buildingsJson,
       graphJson: graphJson,
       poisJson: poisJson,
+      graphOverridesJson: graphOverridesJson,
     );
 
     routeEngine = RouteEngine(repository: repository);
@@ -216,5 +220,103 @@ void main() {
     expect(controller.navigationMode, equals(NavigationMode.accessible));
     expect(controller.currentRoute, isNotNull);
     expect(controller.currentRoute!.hasStairs, isFalse);
+  });
+
+  test('graph overrides unify vehicular routing and connect building entrances', () {
+    // S-2 and S-1 previously failed vehicle routing because their entrances point to walkways
+    final vehicleRoute = routeEngine.findRouteBetweenBuildings(
+      originBuildingId: 't-3',
+      destinationBuildingId: 's-2',
+      mode: NavigationMode.vehicle,
+    );
+    expect(vehicleRoute, isNotNull);
+    expect(vehicleRoute!.edges, isNotEmpty);
+    expect(vehicleRoute.edges.every((e) => e.type == 'roadway'), isTrue);
+
+    // Pedestrian route to S-2 reaches the exact entrance coordinates
+    final pedRoute = routeEngine.findRouteBetweenBuildings(
+      originBuildingId: 's-1',
+      destinationBuildingId: 's-2',
+      mode: NavigationMode.pedestrian,
+    );
+    expect(pedRoute, isNotNull);
+    final s2Entrances = repository.buildingsById['s-2']!.entrances;
+    final endsAtEntrance = s2Entrances.any(
+      (e) =>
+          DistanceCalculator.haversineDistance(
+            pedRoute!.points.last,
+            e.location,
+          ) <=
+          1.0,
+    );
+    expect(endsAtEntrance, isTrue);
+  });
+
+  test('phase 2 overrides add Sector S/M corridors, rebind entrances, enable ramps and covered paths', () {
+    // Entrances in Sector S and M are automatically rebound within 5m of override nodes
+    for (final id in ['s-1', 's-2', 's-3', 's-5', 'm-4', 'm-5']) {
+      final b = repository.buildingsById[id]!;
+      final ent = b.entrances.first;
+      final node = repository.nodesById[ent.nearestNodeId!]!;
+      final d = DistanceCalculator.haversineDistance(ent.location, node.location);
+      expect(d, lessThan(5.0), reason: 'Entrance for $id should be within 5m of its graph node');
+    }
+
+    // Sector S & M corridor/garden shortcuts eliminate 4x-6x detours
+    final s2ToS3 = routeEngine.findRouteBetweenBuildings(
+      originBuildingId: 's-2',
+      destinationBuildingId: 's-3',
+      mode: NavigationMode.pedestrian,
+    );
+    expect(s2ToS3, isNotNull);
+    expect(s2ToS3!.totalDistance, lessThan(150.0));
+
+    final s3ToS6 = routeEngine.findRouteBetweenBuildings(
+      originBuildingId: 's-3',
+      destinationBuildingId: 's-6',
+      mode: NavigationMode.pedestrian,
+    );
+    expect(s3ToS6, isNotNull);
+    expect(s3ToS6!.totalDistance, lessThan(120.0));
+
+    final m4ToM5 = routeEngine.findRouteBetweenBuildings(
+      originBuildingId: 'm-4',
+      destinationBuildingId: 'm-5',
+      mode: NavigationMode.pedestrian,
+    );
+    expect(m4ToM5, isNotNull);
+    expect(m4ToM5!.totalDistance, lessThan(220.0));
+
+    // Accessible routing from T-4 to Biblioteca Central uses parallel ramps
+    final t4ToBiblioAcc = routeEngine.findRouteBetweenBuildings(
+      originBuildingId: 't-4',
+      destinationBuildingId: 'biblio-central',
+      mode: NavigationMode.accessible,
+    );
+    expect(t4ToBiblioAcc, isNotNull);
+    expect(t4ToBiblioAcc!.totalDistance, lessThan(250.0));
+    expect(t4ToBiblioAcc.hasStairs, isFalse);
+    expect(
+      t4ToBiblioAcc.steps.any((s) => s.instruction == 'Use la rampa'),
+      isTrue,
+    );
+
+    // Steep non-ramped stairs remain blocked for accessible mode
+    final steepStair = repository.edges.firstWhere(
+      (e) =>
+          e.source == 'osm_node_3835332695' &&
+          e.target == 'osm_node_3835332696',
+    );
+    expect(steepStair.hasRamp, isFalse);
+
+    // Covered paths are now present and NavigationMode.covered works
+    expect(repository.hasCoveredPaths, isTrue);
+    final s2ToS5Covered = routeEngine.findRouteBetweenBuildings(
+      originBuildingId: 's-2',
+      destinationBuildingId: 's-5',
+      mode: NavigationMode.covered,
+    );
+    expect(s2ToS5Covered, isNotNull);
+    expect(s2ToS5Covered!.isCoveredOnly, isTrue);
   });
 }

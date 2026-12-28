@@ -516,6 +516,7 @@ void main() {
             body: UsacCampusMap(
               controller: controller,
               theme: const UsacMapTheme(offlineOnly: true),
+              showExploreSheet: true,
             ),
           ),
         ),
@@ -544,17 +545,31 @@ void main() {
       expect(controller.currentRoute, isNotNull);
       expect(find.byType(TurnByTurnBanner), findsOneWidget);
       expect(find.byType(ActiveRouteSummaryCard), findsOneWidget);
-      final choiceChips =
-          tester.widgetList<ChoiceChip>(find.byType(ChoiceChip)).toList();
-      expect(choiceChips.length, greaterThanOrEqualTo(2));
-      expect(choiceChips.any((chip) => chip.selected), isTrue);
+      expect(find.byType(CampusNavigationModeSelector), findsOneWidget);
+      expect(find.byTooltip('Capas'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(ActiveRouteSummaryCard),
+          matching: find.byTooltip('Configuración'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(ActiveRouteSummaryCard),
+          matching: find.byTooltip('Centrar'),
+        ),
+        findsOneWidget,
+      );
 
-      // Tap TurnByTurnBanner -> opens expandable step list sheet
-      await tester.tap(find.byIcon(CampusUiIcons.stepsList));
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Pasos · '), findsOneWidget);
-      expect(find.text('Ha llegado a su destino'), findsWidgets);
+      // Dynamic single step only: no steps list icon, no duplicate X button, no "Peatonal" label
+      expect(find.byIcon(CampusUiIcons.stepsList), findsNothing);
+      expect(find.byTooltip('Cerrar navegación'), findsNothing);
+      expect(find.text('Peatonal'), findsNothing);
+      expect(
+        find.text(controller.currentRoute!.steps.first.instruction),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
 
       controller.dispose();
@@ -783,9 +798,9 @@ void main() {
       expect(zanateLightTheme.primaryColor, equals(const Color(0xFF0B0D10)));
       expect(zanateLightTheme.onPrimaryColor, equals(Colors.white));
       expect(zanateLightTheme.accentColor, equals(const Color(0xFFF5C518)));
-      expect(zanateLightTheme.borderColor, equals(const Color(0xFFE5E7EB)));
-      expect(zanateLightTheme.controlBorderRadius, equals(6.0));
-      expect(zanateLightTheme.sheetBorderRadius, equals(8.0));
+      expect(zanateLightTheme.borderColor, equals(const Color(0xFFE2E8F0)));
+      expect(zanateLightTheme.controlBorderRadius, equals(12.0));
+      expect(zanateLightTheme.sheetBorderRadius, equals(16.0));
 
       final zanateDarkTheme =
           UsacMapTheme.fromPalette(UsacMapPalette.zanateDark);
@@ -838,6 +853,8 @@ void main() {
                 UsacMapPalette.zanateLight,
                 offlineOnly: true,
               ),
+              initiallyExpandSidePanel: true,
+              showThemeToggle: true,
               onToggleDarkMode: () => darkToggled++,
             ),
           ),
@@ -863,22 +880,18 @@ void main() {
       await tester.pump();
       expect(darkToggled, equals(1));
 
-      // DeepSeek-style sidebar collapse -> 52px CampusCollapsedSideRail
+      // Collapse panel -> returns cleanly to Google Maps Web full-bleed floating bar
       await tester.tap(find.byTooltip('Contraer panel'));
       await tester.pumpAndSettle();
       expect(find.byType(CampusSidePanel), findsNothing);
-      expect(find.byType(CampusCollapsedSideRail), findsOneWidget);
+      expect(find.byType(CampusSearchOverlay), findsOneWidget);
+      expect(find.byType(CampusCategoryBar), findsOneWidget);
       expect(find.byTooltip('Configuración'), findsOneWidget);
-      expect(
-        tester.getSize(find.byType(CampusCollapsedSideRail)).width,
-        equals(52.0),
-      );
 
-      // Expand back to CampusSidePanel
-      await tester.tap(find.byTooltip('Expandir panel'));
+      // Tap a category chip -> re-opens CampusSidePanel
+      await tester.tap(find.text('Facultades').first);
       await tester.pumpAndSettle();
       expect(find.byType(CampusSidePanel), findsOneWidget);
-      expect(find.byType(CampusCollapsedSideRail), findsNothing);
 
       // Select T-1 from side directory -> opens inline inspector (no ModalBottomSheet)
       await tester.tap(find.text('Edificio T-1'));
@@ -886,12 +899,9 @@ void main() {
 
       expect(find.text('Volver'), findsNothing);
       expect(find.text('Opiniones ›'), findsNothing);
-      expect(find.text('Nivel'), findsOneWidget);
-      expect(find.text('Nivel 2'), findsOneWidget);
+      expect(find.text('3 niveles'), findsOneWidget);
+      expect(find.text('Nivel 2'), findsNothing);
       expectNoParenthesesOnScreen();
-      await tester.tap(find.text('Nivel 2'));
-      await tester.pump();
-      expect(controller.selectedFloor, equals(2));
 
       // Click "Cómo llegar" inline -> opens Dialog origin picker -> traces route inline
       await tester.ensureVisible(find.text('Cómo llegar'));
@@ -909,14 +919,18 @@ void main() {
 
       expect(controller.currentRoute, isNotNull);
       expect(find.text('Finalizar'), findsOneWidget);
-      expect(find.text('Ha llegado a su destino'), findsOneWidget);
+      expect(
+        find.text(controller.currentRoute!.steps.first.instruction),
+        findsOneWidget,
+      );
+      expect(find.text('Ha llegado a su destino'), findsNothing);
       expectNoParenthesesOnScreen();
 
       // Open docked right settings drawer
       await tester.tap(find.byTooltip('Configuración'));
       await tester.pumpAndSettle();
       expect(find.byType(CampusSettingsPanel), findsOneWidget);
-      expect(find.text('Configuración'), findsOneWidget);
+      expect(find.text('Opciones'), findsOneWidget);
       expect(find.text('Modo oscuro'), findsNothing);
       expect(find.text('Polígonos'), findsNothing);
       expect(find.text('Caché'), findsNothing);
@@ -948,6 +962,7 @@ void main() {
                 UsacMapPalette.zanateDark,
                 offlineOnly: true,
               ),
+              initiallyExpandSidePanel: true,
             ),
           ),
         ),
@@ -1008,8 +1023,140 @@ void main() {
 
       await tester.tap(find.byTooltip('Configuración'));
       await tester.pumpAndSettle();
-      expect(find.text('Configuración'), findsOneWidget);
-      expect(find.text('Nivel · Edificio T-1'), findsOneWidget);
+      expect(find.text('Opciones'), findsOneWidget);
+      expect(find.text('Nivel · Edificio T-1'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      controller.dispose();
+    });
+
+    testWidgets(
+        'Tapping Cómo llegar with active GPS still opens CampusOriginPickerSheet showing Mi ubicación and buildings',
+        (tester) async {
+      tester.view.physicalSize = const Size(360, 740);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final repo = CampusDataRepository()
+        ..loadFromJson(
+          boundaryJson: {'type': 'FeatureCollection', 'features': []},
+          buildingsJson: {
+            'type': 'FeatureCollection',
+            'features': [
+              {
+                'type': 'Feature',
+                'properties': {
+                  'id': 't-1',
+                  'name': 'Edificio T-1',
+                  'code': 'T-1',
+                  'category': 'faculty',
+                  'floors_count': 1,
+                  'entrances': [
+                    {
+                      'id': 't-1-e0',
+                      'name': 'Puerta Principal',
+                      'lat': 14.5884,
+                      'lng': -90.5532,
+                      'nearest_node_id': 'n_t1',
+                    },
+                  ],
+                },
+                'geometry': {
+                  'type': 'Polygon',
+                  'coordinates': [
+                    [
+                      [-90.5534, 14.5885],
+                      [-90.5530, 14.5885],
+                      [-90.5530, 14.5882],
+                      [-90.5534, 14.5882],
+                      [-90.5534, 14.5885],
+                    ]
+                  ],
+                },
+              },
+              {
+                'type': 'Feature',
+                'properties': {
+                  'id': 't-3',
+                  'name': 'Edificio T-3',
+                  'code': 'T-3',
+                  'category': 'faculty',
+                  'floors_count': 1,
+                  'entrances': [
+                    {
+                      'id': 't-3-e0',
+                      'name': 'Puerta Principal',
+                      'lat': 14.5868,
+                      'lng': -90.5518,
+                      'nearest_node_id': 'n_t3',
+                    },
+                  ],
+                },
+                'geometry': {
+                  'type': 'Polygon',
+                  'coordinates': [
+                    [
+                      [-90.5520, 14.5870],
+                      [-90.5516, 14.5870],
+                      [-90.5516, 14.5866],
+                      [-90.5520, 14.5866],
+                      [-90.5520, 14.5870],
+                    ]
+                  ],
+                },
+              },
+            ],
+          },
+          graphJson: {
+            'nodes': [
+              {'id': 'n_t3', 'lat': 14.5868, 'lng': -90.5518},
+              {'id': 'n_t1', 'lat': 14.5884, 'lng': -90.5532},
+            ],
+            'edges': [
+              {
+                'source': 'n_t3',
+                'target': 'n_t1',
+                'weight': 200.0,
+                'type': 'walkway',
+              },
+            ],
+          },
+          poisJson: {'buildings': []},
+        );
+
+      final controller = UsacCampusMapController(repository: repo);
+      controller.updateUserLocation(const LatLng(14.5872, -90.5535));
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: UsacCampusMap(
+              controller: controller,
+              theme: const UsacMapTheme(offlineOnly: true),
+              showExploreSheet: true,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.text('Edificio T-1'));
+      await tester.pumpAndSettle();
+      expect(find.text('Cómo llegar'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Cómo llegar'));
+      await tester.tap(find.text('Cómo llegar'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Origen'), findsOneWidget);
+      expect(find.text('Mi ubicación'), findsOneWidget);
+      expect(find.text('Edificio T-3'), findsWidgets);
+
+      await tester.tap(find.text('Mi ubicación'));
+      await tester.pumpAndSettle();
+
+      expect(controller.currentRoute, isNotNull);
       expect(tester.takeException(), isNull);
 
       controller.dispose();

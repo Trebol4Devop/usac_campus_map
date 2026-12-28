@@ -68,10 +68,8 @@ class _CommunityReviewsViewState extends State<CommunityReviewsView> {
 
   void _openReviewModal() {
     int selectedRating = 5;
-    final aliasController =
-        TextEditingController(text: 'Sancarlista_${DateTime.now().millisecond}');
-    final careerController =
-        TextEditingController(text: 'Facultad de Ingeniería');
+    final aliasController = TextEditingController();
+    final careerController = TextEditingController();
     final commentController = TextEditingController();
 
     final availableTags = _classification.availableTags;
@@ -202,8 +200,8 @@ class _CommunityReviewsViewState extends State<CommunityReviewsView> {
                     controller: aliasController,
                     style: inputStyle,
                     decoration: InputDecoration(
-                      labelText: 'Alias',
-                      labelStyle: widget.theme.subtitleTextStyle,
+                      hintText: 'Alias (opcional)',
+                      hintStyle: widget.theme.subtitleTextStyle,
                       filled: true,
                       fillColor: widget.theme.surfaceMutedColor,
                       border: OutlineInputBorder(
@@ -227,8 +225,8 @@ class _CommunityReviewsViewState extends State<CommunityReviewsView> {
                     controller: careerController,
                     style: inputStyle,
                     decoration: InputDecoration(
-                      labelText: 'Facultad',
-                      labelStyle: widget.theme.subtitleTextStyle,
+                      hintText: 'Facultad (opcional)',
+                      hintStyle: widget.theme.subtitleTextStyle,
                       filled: true,
                       fillColor: widget.theme.surfaceMutedColor,
                       border: OutlineInputBorder(
@@ -253,8 +251,6 @@ class _CommunityReviewsViewState extends State<CommunityReviewsView> {
                     style: inputStyle,
                     maxLines: 3,
                     decoration: InputDecoration(
-                      labelText: 'Comentario',
-                      labelStyle: widget.theme.subtitleTextStyle,
                       hintText: 'Escribe un comentario...',
                       hintStyle: widget.theme.subtitleTextStyle,
                       filled: true,
@@ -332,56 +328,55 @@ class _CommunityReviewsViewState extends State<CommunityReviewsView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_classification.tiers.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12.0),
-            child: RatingClassificationBadge(
-              averageRating: aggregate.averageRating,
-              config: _classification,
-              tagsSummary: aggregate.tagsSummary,
-              theme: widget.theme,
-            ),
-          )
-        else
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12.0),
-            child: Row(
-              children: [
-                Text(
-                  aggregate.averageRating > 0
-                      ? aggregate.averageRating.toStringAsFixed(1)
-                      : 'S/C',
-                  style: TextStyle(
-                    fontSize: 24.0,
-                    fontWeight: FontWeight.bold,
-                    color: widget.theme.textPrimaryColor,
+        if (aggregate.totalReviews > 0)
+          if (_classification.tiers.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12.0),
+              child: RatingClassificationBadge(
+                averageRating: aggregate.averageRating,
+                config: _classification,
+                tagsSummary: aggregate.tagsSummary,
+                theme: widget.theme,
+              ),
+            )
+          else
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12.0),
+              child: Row(
+                children: [
+                  Text(
+                    aggregate.averageRating.toStringAsFixed(1),
+                    style: TextStyle(
+                      fontSize: 24.0,
+                      fontWeight: FontWeight.bold,
+                      color: widget.theme.textPrimaryColor,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10.0),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: List.generate(5, (i) {
-                        return Icon(
-                          i < aggregate.averageRating.round()
-                              ? CampusUiIcons.starFilled
-                              : CampusUiIcons.starOutline,
-                          size: 14.0,
-                          color: Colors.amber.shade700,
-                        );
-                      }),
-                    ),
-                    const SizedBox(height: 2.0),
-                    Text(
-                      '${aggregate.totalReviews} ${aggregate.totalReviews == 1 ? "reseña" : "reseñas"}',
-                      style: widget.theme.subtitleTextStyle,
-                    ),
-                  ],
-                ),
-              ],
+                  const SizedBox(width: 10.0),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: List.generate(5, (i) {
+                          return Icon(
+                            i < aggregate.averageRating.round()
+                                ? CampusUiIcons.starFilled
+                                : CampusUiIcons.starOutline,
+                            size: 14.0,
+                            color: Colors.amber.shade700,
+                          );
+                        }),
+                      ),
+                      const SizedBox(height: 2.0),
+                      Text(
+                        '${aggregate.totalReviews} ${aggregate.totalReviews == 1 ? "reseña" : "reseñas"}',
+                        style: widget.theme.subtitleTextStyle,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton.icon(
@@ -421,13 +416,20 @@ class _CommunityReviewsViewState extends State<CommunityReviewsView> {
   Widget _buildReviewCard(CampusReview review) {
     final isLiked = _repo.isReviewLiked(review.id);
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Divider(
-          height: 18.0,
-          color: widget.theme.borderColor.withValues(alpha: 0.5),
+    return Container(
+      padding: const EdgeInsets.only(top: 12.0),
+      margin: const EdgeInsets.only(top: 10.0),
+      decoration: BoxDecoration(
+        border: Border(
+          top: BorderSide(
+            color: widget.theme.borderColor.withValues(alpha: 0.45),
+            width: 0.8,
+          ),
         ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
         Row(
           children: [
             Expanded(
@@ -560,6 +562,7 @@ class _CommunityReviewsViewState extends State<CommunityReviewsView> {
           ],
         ),
       ],
+    ),
     );
   }
 }

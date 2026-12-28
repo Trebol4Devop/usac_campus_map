@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' hide NavigationMode;
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:latlong2/latlong.dart' hide DistanceCalculator;
+import '../core/utils/distance_calculator.dart';
 import '../engine/campus_community_repository.dart';
 import '../engine/campus_data_repository.dart';
 import '../engine/campus_incident_repository.dart';
@@ -47,6 +48,7 @@ class UsacCampusMapController extends ChangeNotifier {
   NavigationTrackingState? _navigationTrackingState;
   void Function(String prompt)? onVoicePrompt;
   bool _followUserHeading = false;
+  bool _trackLiveGpsOnRoute = true;
   CampusCommunityRepository _communityRepository =
       CampusCommunityRepository.instance;
   CampusIncidentRepository _incidentRepository =
@@ -381,7 +383,9 @@ class UsacCampusMapController extends ChangeNotifier {
           )
         : const [];
     if (route != null) {
-      startRealtimeNavigation(route);
+      final isLiveGpsOrigin = _userLocation != null &&
+          DistanceCalculator.haversineDistance(origin, _userLocation!) <= 50.0;
+      startRealtimeNavigation(route, autoReroute: isLiveGpsOrigin);
     } else {
       stopRealtimeNavigation();
     }
@@ -419,7 +423,7 @@ class UsacCampusMapController extends ChangeNotifier {
         : const [];
     _selectedBuilding = destination;
     if (route != null) {
-      startRealtimeNavigation(route);
+      startRealtimeNavigation(route, autoReroute: false);
     } else {
       stopRealtimeNavigation();
     }
@@ -475,6 +479,7 @@ class UsacCampusMapController extends ChangeNotifier {
     void Function(String prompt)? onVoicePromptCallback,
   }) {
     _currentRoute = route;
+    _trackLiveGpsOnRoute = autoReroute;
     _navigationEngine = RealtimeNavigationEngine(
       rerouteCooldown: const Duration(seconds: 6),
       onVoicePrompt: onVoicePromptCallback ?? onVoicePrompt,
@@ -503,7 +508,7 @@ class UsacCampusMapController extends ChangeNotifier {
     );
 
     _navigationEngine!.startNavigation(route);
-    if (_userLocation != null) {
+    if (autoReroute && _userLocation != null) {
       _navigationEngine!.updatePosition(
         _userLocation!,
         heading: _userHeading,
@@ -528,7 +533,9 @@ class UsacCampusMapController extends ChangeNotifier {
     if (heading != null) {
       _userHeading = heading;
     }
-    if (_navigationEngine != null && _navigationEngine!.isNavigating) {
+    if (_trackLiveGpsOnRoute &&
+        _navigationEngine != null &&
+        _navigationEngine!.isNavigating) {
       _navigationEngine!.updatePosition(
         location,
         heading: heading ?? _userHeading,

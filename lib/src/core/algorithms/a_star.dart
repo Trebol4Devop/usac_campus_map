@@ -131,16 +131,24 @@ class AStar {
     NavigationMode mode, {
     List<CampusIncident> activeIncidents = const [],
   }) {
+    if (!edge.isWalkable) {
+      return double.infinity;
+    }
+
     double baseWeight;
     switch (mode) {
       case NavigationMode.accessible:
         if (edge.type == 'stairs') {
-          return double.infinity;
+          if (!edge.hasRamp) {
+            return double.infinity;
+          }
+          baseWeight = edge.weight * 1.15;
+        } else {
+          baseWeight = edge.weight;
         }
-        baseWeight = edge.weight;
 
       case NavigationMode.covered:
-        if (edge.type == 'covered') {
+        if (edge.hasRoofCover) {
           baseWeight = edge.weight * 0.4;
         } else {
           baseWeight = edge.weight * 1.5;
@@ -157,6 +165,8 @@ class AStar {
           baseWeight = edge.weight * 1.05;
         } else if (edge.type == 'roadway') {
           baseWeight = edge.weight * 1.1;
+        } else if (edge.type == 'garden_path') {
+          baseWeight = edge.weight * 0.98;
         } else {
           baseWeight = edge.weight;
         }
@@ -272,6 +282,7 @@ class AStar {
     final steps = _generateSteps(
       pathNodes,
       reversedEdges,
+      mode: mode,
       landmarkResolver: landmarkResolver,
     );
 
@@ -292,6 +303,10 @@ class AStar {
         return 'la calle';
       case 'covered':
         return 'el pasillo techado';
+      case 'corridor':
+        return 'el pasillo';
+      case 'garden_path':
+        return 'el sendero del jardín';
       case 'stairs':
         return 'las gradas';
       case 'walkway':
@@ -300,9 +315,19 @@ class AStar {
     }
   }
 
+  String _effectiveStepType(CampusEdge edge, NavigationMode mode) {
+    if (mode == NavigationMode.accessible &&
+        edge.type == 'stairs' &&
+        edge.hasRamp) {
+      return 'ramp';
+    }
+    return edge.type;
+  }
+
   List<RouteStep> _generateSteps(
     List<CampusNode> routeNodes,
     List<CampusEdge> routeEdges, {
+    required NavigationMode mode,
     String? Function(LatLng point)? landmarkResolver,
   }) {
     if (routeNodes.isEmpty) return const [];
@@ -318,27 +343,21 @@ class AStar {
     }
 
     final steps = <RouteStep>[];
-    var groupAction = 'Inicie el recorrido por ${_humanSurfaceLabel(routeEdges.first.type)}';
-    var groupType = routeEdges.first.type;
+    var groupType = _effectiveStepType(routeEdges.first, mode);
+    var groupAction = groupType == 'ramp'
+        ? 'Use la rampa'
+        : 'Siga por ${_humanSurfaceLabel(routeEdges.first.type)}';
     var groupDistance = routeEdges.first.weight;
     var groupLocation = routeNodes.first.location;
 
-    String formatInstruction(String action, double distance, LatLng loc) {
-      final rawLandmark = landmarkResolver?.call(loc);
-      final landmark = rawLandmark
-          ?.replaceAll(RegExp(r'\s*\([^)]*\)'), '')
-          .replaceAll(RegExp(r'\s{2,}'), ' ')
-          .trim();
-      final landmarkSuffix =
-          landmark != null && landmark.isNotEmpty ? ' cerca de $landmark' : '';
-      return '$action$landmarkSuffix · ${distance.toStringAsFixed(0)} m';
-    }
+    String formatInstruction(String action) => action;
 
     for (int i = 1; i < routeEdges.length; i++) {
       final prevNode = routeNodes[i - 1];
       final currNode = routeNodes[i];
       final nextNode = routeNodes[i + 1];
       final currentEdge = routeEdges[i];
+      final currentStepType = _effectiveStepType(currentEdge, mode);
 
       final bearing1 = DistanceCalculator.calculateBearing(
         prevNode.location,
@@ -350,8 +369,10 @@ class AStar {
       );
 
       final diff = ((bearing2 - bearing1 + 540) % 360) - 180;
-      final isColinearSameType =
-          currentEdge.type == groupType && diff.abs() <= 30.0;
+      final isColinearSameType = currentStepType == groupType &&
+          (diff.abs() <= 30.0 ||
+              currentEdge.weight < 6.0 ||
+              groupDistance < 6.0);
 
       if (isColinearSameType) {
         groupDistance += currentEdge.weight;
@@ -360,45 +381,39 @@ class AStar {
 
       steps.add(
         RouteStep(
-          instruction: formatInstruction(
-            groupAction,
-            groupDistance,
-            groupLocation,
-          ),
+          instruction: formatInstruction(groupAction),
           distance: groupDistance,
           type: groupType,
           location: groupLocation,
         ),
       );
 
-      if (currentEdge.type == 'stairs') {
-        groupAction = 'Suba o baje por las gradas';
-      } else if (currentEdge.type == 'covered') {
-        groupAction = 'Continúe por el pasillo techado';
+      if (currentStepType == 'ramp') {
+        groupAction = 'Use la rampa';
+      } else if (currentEdge.type == 'stairs') {
+        groupAction = 'Use las gradas';
+      } else if (currentEdge.hasRoofCover) {
+        groupAction = 'Siga por el pasillo techado';
       } else if (diff < -45) {
         groupAction = 'Gire a la izquierda';
       } else if (diff > 45) {
         groupAction = 'Gire a la derecha';
       } else if (diff < -25) {
-        groupAction = 'Gire levemente a la izquierda';
+        groupAction = 'Ligeramente a la izquierda';
       } else if (diff > 25) {
-        groupAction = 'Gire levemente a la derecha';
+        groupAction = 'Ligeramente a la derecha';
       } else {
-        groupAction = 'Continúe recto por ${_humanSurfaceLabel(currentEdge.type)}';
+        groupAction = 'Siga recto por ${_humanSurfaceLabel(currentEdge.type)}';
       }
 
-      groupType = currentEdge.type;
+      groupType = currentStepType;
       groupDistance = currentEdge.weight;
       groupLocation = currNode.location;
     }
 
     steps.add(
       RouteStep(
-        instruction: formatInstruction(
-          groupAction,
-          groupDistance,
-          groupLocation,
-        ),
+        instruction: formatInstruction(groupAction),
         distance: groupDistance,
         type: groupType,
         location: groupLocation,

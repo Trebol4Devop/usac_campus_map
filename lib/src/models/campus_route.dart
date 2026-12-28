@@ -42,8 +42,8 @@ class CampusRoute {
   List<LatLng> get polyline => points;
   double get totalDistanceMeters => totalDistance;
 
-  bool get hasStairs => edges.any((e) => e.type == 'stairs');
+  bool get hasStairs => edges.any((e) => e.type == 'stairs' && !e.hasRamp);
 
   bool get isCoveredOnly =>
-      edges.isNotEmpty && edges.every((e) => e.type == 'covered');
+      edges.isNotEmpty && edges.every((e) => e.hasRoofCover);
 }

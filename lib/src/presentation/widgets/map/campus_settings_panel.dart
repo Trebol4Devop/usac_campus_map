@@ -52,24 +52,30 @@ class CampusSettingsPanel extends StatelessWidget {
     String? attributionUrl,
     ValueChanged<String>? onAttributionTap,
   }) {
+    var parkingVisible = showParkingAndAccessLayer;
     return showCampusAdaptivePanel<void>(
       context: context,
       theme: theme,
       dialogMaxWidth: 420.0,
       dialogMaxHeight: 580.0,
-      builder: (ctx) => CampusSettingsPanel(
-        controller: controller,
-        theme: theme,
-        showParkingAndAccessLayer: showParkingAndAccessLayer,
-        onToggleParkingLayer: onToggleParkingLayer,
-        onReportIncidentTap: onReportIncidentTap,
-        onArViewTap: onArViewTap,
-        onPrecacheTap: onPrecacheTap,
-        settingsExtraBuilder: settingsExtraBuilder,
-        attributionText: attributionText,
-        attributionUrl: attributionUrl,
-        onAttributionTap: onAttributionTap,
-        onClose: () => Navigator.of(ctx).pop(),
+      builder: (ctx) => StatefulBuilder(
+        builder: (modalCtx, setModalState) => CampusSettingsPanel(
+          controller: controller,
+          theme: theme,
+          showParkingAndAccessLayer: parkingVisible,
+          onToggleParkingLayer: (value) {
+            onToggleParkingLayer(value);
+            setModalState(() => parkingVisible = value);
+          },
+          onReportIncidentTap: onReportIncidentTap,
+          onArViewTap: onArViewTap,
+          onPrecacheTap: onPrecacheTap,
+          settingsExtraBuilder: settingsExtraBuilder,
+          attributionText: attributionText,
+          attributionUrl: attributionUrl,
+          onAttributionTap: onAttributionTap,
+          onClose: () => Navigator.of(ctx).pop(),
+        ),
       ),
     );
   }
@@ -77,7 +83,6 @@ class CampusSettingsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = theme.controlBorderRadius;
-    final subtleDivider = theme.borderColor.withValues(alpha: 0.55);
 
     return Material(
       color: theme.surfaceColor,
@@ -91,37 +96,23 @@ class CampusSettingsPanel extends StatelessWidget {
           animation: controller,
           builder: (context, _) {
             final activeLayer = controller.mapLayer;
-            final selectedBuilding = controller.selectedBuilding;
 
             return Column(
               mainAxisSize: embedded ? MainAxisSize.max : MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (!embedded)
-                  Center(
-                    child: Container(
-                      width: 36.0,
-                      height: 3.0,
-                      margin: const EdgeInsets.only(top: 10.0),
-                      decoration: BoxDecoration(
-                        color: theme.borderColor,
-                        borderRadius: BorderRadius.circular(2.0),
-                      ),
-                    ),
+                  CampusSheetDragHandle(
+                    theme: theme,
+                    onClose: onClose ?? () => Navigator.of(context).maybePop(),
                   ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16.0, 10.0, 8.0, 8.0),
+                  padding: const EdgeInsets.fromLTRB(16.0, 12.0, 8.0, 6.0),
                   child: Row(
                     children: [
-                      Icon(
-                        CampusUiIcons.settings,
-                        size: 18.0,
-                        color: theme.textPrimaryColor,
-                      ),
-                      const SizedBox(width: 8.0),
                       Expanded(
                         child: Text(
-                          'Configuración',
+                          'Opciones',
                           style: theme.titleTextStyle,
                         ),
                       ),
@@ -139,24 +130,12 @@ class CampusSettingsPanel extends StatelessWidget {
                     ],
                   ),
                 ),
-                Divider(height: 1.0, color: subtleDivider),
                 Flexible(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16.0,
-                      vertical: 14.0,
-                    ),
+                    padding: const EdgeInsets.fromLTRB(16.0, 6.0, 16.0, 14.0),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          'Capas',
-                          style: theme.subtitleTextStyle.copyWith(
-                            fontSize: 12.0,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 8.0),
                         Row(
                           children: [
                             Expanded(
@@ -208,15 +187,7 @@ class CampusSettingsPanel extends StatelessWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 18.0),
-                        Text(
-                          'Opciones',
-                          style: theme.subtitleTextStyle.copyWith(
-                            fontSize: 12.0,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 4.0),
+                        const SizedBox(height: 14.0),
                         _SettingsSwitchRow(
                           icon: CampusUiIcons.parking,
                           label: 'Parqueos',
@@ -231,67 +202,7 @@ class CampusSettingsPanel extends StatelessWidget {
                           theme: theme,
                           onChanged: controller.setFollowUserHeading,
                         ),
-                        if (selectedBuilding != null &&
-                            selectedBuilding.floorsCount > 1) ...[
-                          const SizedBox(height: 16.0),
-                          Text(
-                            'Nivel · ${stripCampusParenthetical(selectedBuilding.name)}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.subtitleTextStyle.copyWith(
-                              fontSize: 12.0,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 8.0),
-                          Wrap(
-                            spacing: 6.0,
-                            runSpacing: 6.0,
-                            children: List.generate(
-                              selectedBuilding.floorsCount,
-                              (i) {
-                                final level = i + 1;
-                                final selected =
-                                    controller.selectedFloor == level;
-                                return Material(
-                                  color: selected
-                                      ? theme.primaryColor
-                                      : theme.surfaceMutedColor,
-                                  borderRadius: BorderRadius.circular(radius),
-                                  child: InkWell(
-                                    onTap: () => controller.selectFloor(level),
-                                    borderRadius: BorderRadius.circular(radius),
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12.0,
-                                        vertical: 7.0,
-                                      ),
-                                      child: Text(
-                                        'Nivel $level',
-                                        style: TextStyle(
-                                          fontSize: 12.0,
-                                          fontWeight: FontWeight.w600,
-                                          color: selected
-                                              ? theme.onPrimaryColor
-                                              : theme.textPrimaryColor,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 18.0),
-                        Text(
-                          'Acciones',
-                          style: theme.subtitleTextStyle.copyWith(
-                            fontSize: 12.0,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: 6.0),
+                        const SizedBox(height: 10.0),
                         Wrap(
                           spacing: 12.0,
                           runSpacing: 4.0,
@@ -346,16 +257,12 @@ class CampusSettingsPanel extends StatelessWidget {
                           ],
                         ),
                         if (settingsExtraBuilder != null) ...[
-                          const SizedBox(height: 14.0),
-                          Divider(height: 1.0, color: subtleDivider),
-                          const SizedBox(height: 14.0),
+                          const SizedBox(height: 10.0),
                           settingsExtraBuilder!(context),
                         ],
                         if (attributionText != null &&
                             attributionText!.isNotEmpty) ...[
-                          const SizedBox(height: 14.0),
-                          Divider(height: 1.0, color: subtleDivider),
-                          const SizedBox(height: 10.0),
+                          const SizedBox(height: 12.0),
                           InkWell(
                             borderRadius: BorderRadius.circular(radius),
                             onTap: attributionUrl != null &&
@@ -368,23 +275,13 @@ class CampusSettingsPanel extends StatelessWidget {
                                 vertical: 4.0,
                                 horizontal: 2.0,
                               ),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    CampusUiIcons.info,
-                                    size: 14.0,
-                                    color: theme.textSecondaryColor,
-                                  ),
-                                  const SizedBox(width: 8.0),
-                                  Expanded(
-                                    child: Text(
-                                      attributionText!,
-                                      style: theme.subtitleTextStyle.copyWith(
-                                        fontSize: 11.5,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                              child: Text(
+                                attributionText!,
+                                style: theme.subtitleTextStyle.copyWith(
+                                  fontSize: 11.0,
+                                  color: theme.textSecondaryColor
+                                      .withValues(alpha: 0.75),
+                                ),
                               ),
                             ),
                           ),

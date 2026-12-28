@@ -17,7 +17,7 @@ abstract class CampusCommunityRepository {
       InMemoryCampusCommunityRepository.instance;
 
   /// Crea una instancia aislada en memoria (útil para tests o sesiones demo).
-  factory CampusCommunityRepository.isolated({bool seedMockData = true}) =>
+  factory CampusCommunityRepository.isolated({bool seedMockData = false}) =>
       InMemoryCampusCommunityRepository.isolated(seedMockData: seedMockData);
 
   /// Registra o sobrescribe una configuración de clasificación por categoría.
@@ -104,11 +104,10 @@ class InMemoryCampusCommunityRepository extends CampusCommunityRepository {
 
   InMemoryCampusCommunityRepository._internal() : super.base() {
     _initDefaults();
-    _seedMockData();
   }
 
   /// Constructor para tests o instancias aisladas.
-  InMemoryCampusCommunityRepository.isolated({bool seedMockData = true})
+  InMemoryCampusCommunityRepository.isolated({bool seedMockData = false})
       : super.base() {
     _initDefaults();
     if (seedMockData) {
