@@ -11,6 +11,7 @@ dependencies:
   flutter:
     sdk: flutter
   latlong2: ^0.9.1
+  flutter_map: ^7.0.2
   usac_campus_map:
     path: ../
 
@@ -21,3 +22,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/gpx/
+    - assets/gpx_zanate/

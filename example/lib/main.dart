@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart' hide NavigationMode;
+import 'package:latlong2/latlong.dart';
 import 'package:usac_campus_map/usac_campus_map.dart';
+
+import 'gpx_preview.dart';
 
 void main() {
   runApp(const UsacCampusMapExampleApp());
@@ -102,6 +105,10 @@ class CampusMapHomePage extends StatefulWidget {
 
 class _CampusMapHomePageState extends State<CampusMapHomePage> {
   late final UsacCampusMapController _mapController;
+  late final Future<List<GpxPreview>> _gpxTracks;
+  late final Future<Map<String, List<List<LatLng>>>> _testGraphRoutes;
+  final Set<String> _visibleGpxTracks = {};
+  bool _showGeneratedGraph = false;
 
   // Para desarrollo usa OSM + Esri público con allowBulkPrecache: false y
   // OpenFreeMap para la capa vectorial. Antes de publicar en producción
@@ -109,7 +116,8 @@ class _CampusMapHomePageState extends State<CampusMapHomePage> {
   CampusTileSourcesConfig _buildTileSources(bool useVectorTiles) {
     return CampusTileSourcesConfig.developmentDefaults(
       userAgentPackageName: 'gt.edu.usac.campus_map.example',
-      vectorConfig: useVectorTiles ? CampusVectorTileConfig.openFreeMap() : null,
+      vectorConfig:
+          useVectorTiles ? CampusVectorTileConfig.openFreeMap() : null,
     );
   }
 
@@ -119,6 +127,8 @@ class _CampusMapHomePageState extends State<CampusMapHomePage> {
     _mapController = UsacCampusMapController(
       tileSources: _buildTileSources(widget.uiState.useVectorTiles),
     );
+    _gpxTracks = _loadGpxTracks();
+    _testGraphRoutes = GpxPreview.loadTestGraphRoutes();
     _mapController.loadData();
   }
 
@@ -126,6 +136,13 @@ class _CampusMapHomePageState extends State<CampusMapHomePage> {
   void dispose() {
     _mapController.dispose();
     super.dispose();
+  }
+
+  Future<List<GpxPreview>> _loadGpxTracks() async {
+    if (!_mapController.isLoaded) {
+      await _mapController.loadData();
+    }
+    return GpxPreview.load(campusBoundary: _mapController.boundary);
   }
 
   void _showFeedback(String message) {
@@ -197,13 +214,195 @@ class _CampusMapHomePageState extends State<CampusMapHomePage> {
     );
 
     return Scaffold(
-      body: UsacCampusMap(
-        controller: _mapController,
-        theme: mapTheme,
-        settingsExtraBuilder: kIsWeb ? null : _buildSettingsExtra,
-        onAttributionTap: (url) {
-          _showFeedback(url);
+      body: FutureBuilder<List<GpxPreview>>(
+        future: _gpxTracks,
+        builder: (context, snapshot) {
+          final tracks = snapshot.data ?? const <GpxPreview>[];
+          final availableLabels = tracks.map((track) => track.label).toSet();
+          _visibleGpxTracks.removeWhere(
+            (label) => !availableLabels.contains(label),
+          );
+          if (tracks.isNotEmpty && _visibleGpxTracks.isEmpty) {
+            _visibleGpxTracks.addAll(availableLabels);
+          }
+
+          return FutureBuilder<Map<String, List<List<LatLng>>>>(
+            future: _testGraphRoutes,
+            builder: (context, graphSnapshot) => Stack(
+              children: [
+                Positioned.fill(
+                  child: UsacCampusMap(
+                    controller: _mapController,
+                    theme: mapTheme,
+                    customMapLayers: [
+                      ...GpxPreview.layers(
+                        tracks,
+                        visibleTrackLabels: _visibleGpxTracks,
+                      ),
+                      if (_showGeneratedGraph)
+                        ...GpxPreview.testGraphLayers(
+                          graphSnapshot.data ?? const {},
+                          visibleTrackLabels: _visibleGpxTracks,
+                        ),
+                    ],
+                    settingsExtraBuilder: kIsWeb ? null : _buildSettingsExtra,
+                    onAttributionTap: (url) {
+                      _showFeedback(url);
+                    },
+                  ),
+                ),
+                if (tracks.isNotEmpty)
+                  Positioned(
+                    right: 16,
+                    bottom: 90,
+                    child: _buildGpxLegend(tracks),
+                  )
+                else if (snapshot.connectionState == ConnectionState.done)
+                  Positioned(
+                    right: 16,
+                    bottom: 90,
+                    child: _buildGpxLoadWarning(snapshot.hasError),
+                  ),
+              ],
+            ),
+          );
         },
+      ),
+    );
+  }
+
+  Widget _buildGpxLegend(List<GpxPreview> tracks) {
+    final allVisible = tracks.every(
+      (track) => _visibleGpxTracks.contains(track.label),
+    );
+
+    return Material(
+      color: Colors.white.withValues(alpha: 0.96),
+      elevation: 6,
+      borderRadius: BorderRadius.circular(14),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 265, maxHeight: 310),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Recorridos GPX',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      setState(() {
+                        if (allVisible) {
+                          _visibleGpxTracks.clear();
+                        } else {
+                          _visibleGpxTracks
+                            ..clear()
+                            ..addAll(tracks.map((track) => track.label));
+                        }
+                      });
+                    },
+                    child: Text(allVisible ? 'Ocultar todos' : 'Mostrar todos'),
+                  ),
+                ],
+              ),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: const Text(
+                  'Prueba de rutas',
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text(
+                  'Grafo peatonal generado · solo visual',
+                  style: TextStyle(fontSize: 10),
+                ),
+                value: _showGeneratedGraph,
+                onChanged: (value) =>
+                    setState(() => _showGeneratedGraph = value),
+              ),
+              for (var i = 0; i < tracks.length; i++)
+                InkWell(
+                  onTap: () {
+                    setState(() {
+                      final label = tracks[i].label;
+                      if (!_visibleGpxTracks.add(label)) {
+                        _visibleGpxTracks.remove(label);
+                      }
+                    });
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 3),
+                    child: Row(
+                      children: [
+                        Checkbox(
+                          value: _visibleGpxTracks.contains(tracks[i].label),
+                          visualDensity: VisualDensity.compact,
+                          activeColor:
+                              GpxPreview.colors[i % GpxPreview.colors.length],
+                          onChanged: (visible) {
+                            setState(() {
+                              if (visible == true) {
+                                _visibleGpxTracks.add(tracks[i].label);
+                              } else {
+                                _visibleGpxTracks.remove(tracks[i].label);
+                              }
+                            });
+                          },
+                        ),
+                        Container(
+                          width: 18,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color:
+                                GpxPreview.colors[i % GpxPreview.colors.length],
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            tracks[i].label,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                        ),
+                        Text(
+                          '${tracks[i].displaySegments.fold<int>(0, (sum, segment) => sum + segment.length)} / ${tracks[i].points.length} pts',
+                          style: TextStyle(
+                            fontSize: 11,
+                            color: Colors.grey.shade700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildGpxLoadWarning(bool hasError) {
+    return Material(
+      color: Colors.white,
+      elevation: 4,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Text(
+          hasError
+              ? 'No se pudieron cargar los recorridos GPX'
+              : 'No se encontraron recorridos GPX',
+          style: const TextStyle(fontSize: 12),
+        ),
       ),
     );
   }
